@@ -54,7 +54,9 @@ h1{font-size:24px;color:var(--deep);text-align:center;margin:6px 0 2px}
 .ins{text-align:center;font-weight:600;font-size:19px;color:var(--deep);margin:6px 0 10px}
 .play{flex:1;display:flex;flex-direction:column}
 .locked .play{cursor:progress}
+
 .big{direction:ltr;font-size:34px;font-weight:700;text-align:center;color:var(--ink);margin:6px 0}
+.big.he{direction:rtl}
 .bigrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 14px}
 .spk{width:46px;height:46px;border-radius:50%;border:2px solid var(--fux);background:var(--pink);display:grid;place-items:center;padding:0;flex:none}
 .spk svg{width:24px;height:24px;fill:var(--fux)}
@@ -65,6 +67,7 @@ h1{font-size:24px;color:var(--deep);text-align:center;margin:6px 0 2px}
 .opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
 .opt{min-height:56px;border-radius:16px;border:2px solid var(--pink2);background:#fff;font-size:20px;font-weight:600;color:var(--ink);padding:8px 10px}
 .opt.en{direction:ltr}
+.optrow{display:flex;gap:8px;align-items:center}.optrow .opt{flex:1}
 .opt:active{background:var(--pink)}
 .opt.good{background:var(--mint);border-color:var(--ok)}
 .opt.wrong{background:#FDE6EE;border-color:var(--bad);animation:shake .35s}
@@ -359,9 +362,20 @@ async function randomPractice() {
 }
 
 /* ---------- חידון ושמיעה ושאלות בודדות ---------- */
+const hw = (w) => w.n || w.g; // עברית עם ניקוד להצגה
+const SIM_GROUPS = [['game', 'play', 'play football', 'football', 'basketball', 'sport', 'match'], ['read', 'read a book', 'book', 'write'], ['fly', 'fly a kite', 'kite'], ['big', 'large', 'huge'], ['small', 'little', 'tiny', 'short'], ['nice', 'great', 'cool', 'wonderful', 'beautiful', 'pretty', 'good'], ['house', 'home'], ['begin', 'start'], ['say', 'tell', 'speak', 'talk'], ['fast', 'quick'], ['sleep', 'tired', 'rest', 'bedroom'], ['happy', 'funny', 'smile'], ['bring', 'take', 'carry', 'get'], ['story', 'tale', 'message'], ['near', 'next to', 'by'], ['car', 'truck', 'van'], ['eat', 'food', 'lunch', 'dinner', 'meal'], ['look', 'see', 'watch']];
+const stripH = (s) => norm(s).replace(/^[למהוב]/, '');
+const similar = (a, b) => {
+  if (SIM_GROUPS.some(gr => gr.includes(a.en.toLowerCase()) && gr.includes(b.en.toLowerCase()))) return true;
+  const ta = a.en.toLowerCase().split(' ').filter(t => t.length > 2 && !['the', 'and', 'for'].includes(t)), tb = b.en.toLowerCase().split(' ');
+  if (ta.some(t => tb.includes(t))) return true;
+  const ha = norm(a.g).split(' ').map(stripH).filter(t => t.length >= 3), hb = norm(b.g).split(' ').map(stripH).filter(t => t.length >= 3);
+  return ha.some(x => hb.some(y => x.slice(0, 3) === y.slice(0, 3) && x.length > 3 && y.length > 3));
+};
 function distract(w, pool, key, n) {
-  const seen = new Set([w[key].toLowerCase()]); const out = [];
-  for (const x of shuffle(pool)) { const v = x[key].toLowerCase(); if (!seen.has(v)) { seen.add(v); out.push(x); if (out.length === n) break; } }
+  const seen = new Set([w[key].toLowerCase()]); const out = [], rest = [];
+  for (const x of shuffle(pool)) { const v = x[key].toLowerCase(); if (seen.has(v)) continue; seen.add(v); if (similar(w, x)) rest.push(x); else { out.push(x); if (out.length === n) return out; } }
+  for (const x of rest) { out.push(x); if (out.length === n) break; }
   return out;
 }
 async function queueRun(words, ctl, ask) {
@@ -375,7 +389,12 @@ async function queueRun(words, ctl, ask) {
 function optButtons(box, w, opts, key, side, ctl, resolve) {
   box.innerHTML = '';
   shuffle([w, ...opts]).forEach(o => {
-    const b = el('<button class="opt ' + side + '" ' + (TEST && o === w ? 'data-ok="1"' : '') + '>' + (key === 'g' ? o.g : o.en) + '</button>'); box.appendChild(b);
+    const b = el('<button class="opt ' + side + '" ' + (TEST && o === w ? 'data-ok="1"' : '') + '>' + (key === 'g' ? hw(o) : o.en) + '</button>');
+    if (key === 'en') { // ליד כל תשובה באנגלית יש רמקול לשמיעה בלי לבחור אותה
+      const row = el('<div class="optrow"></div>'), sp = el('<button class="spk sm" aria-label="שמיעה">' + SPK + '</button>');
+      sp.onclick = () => { if (locked || !ctl.alive()) return; getCtx(); sayEn(o, true); };
+      row.appendChild(b); row.appendChild(sp); box.appendChild(row);
+    } else box.appendChild(b);
     b.onclick = async () => {
       if (locked || !ctl.alive()) return; getCtx();
       if (o === w) { b.classList.add('good'); await success(w); resolve(true); }
@@ -383,11 +402,19 @@ function optButtons(box, w, opts, key, side, ctl, resolve) {
     };
   });
 }
+let quizDir = Math.random() < .5;
 async function gQuiz(play, words, pool, ctl) {
+  // כיוון מתחלף: מילה באנגלית ופירושים בעברית, ובסבב הבא להפך
   await queueRun(words, ctl, (w) => new Promise(resolve => {
-    play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="big">' + w.en + '</div><div class="opts" id="o"></div>';
-    $('#sp').onclick = () => sayEn(w, true);
-    optButtons($('#o'), w, distract(w, pool, 'g', 3), 'g', 'he', ctl, resolve); sayEn(w);
+    quizDir = !quizDir; const ins = document.querySelector('.ins'); if (ins) ins.textContent = quizDir ? 'מה פירוש המילה?' : 'איך אומרים את זה באנגלית?';
+    if (quizDir) {
+      play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="big">' + w.en + '</div><div class="opts" id="o"></div>';
+      $('#sp').onclick = () => sayEn(w, true);
+      optButtons($('#o'), w, distract(w, pool, 'g', 3), 'g', 'he', ctl, resolve); sayEn(w);
+    } else {
+      play.innerHTML = '<div class="big he">' + hw(w) + '</div><div class="opts" id="o"></div>';
+      optButtons($('#o'), w, distract(w, pool, 'en', 3), 'en', 'en', ctl, resolve);
+    }
   }));
 }
 async function gListen(play, words, pool, ctl) {
@@ -402,7 +429,7 @@ async function gListen(play, words, pool, ctl) {
 async function gSpell(play, words, pool, ctl) {
   await queueRun(words, ctl, (w) => new Promise(resolve => {
     const groups = w.en.split(' '), letters = groups.join('').toLowerCase().split(''); let fill = [];
-    play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="hint">' + w.g + '</div><div class="slots" id="sl"></div><div class="tiles" id="tl"></div>';
+    play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="hint">' + hw(w) + '</div><div class="slots" id="sl"></div><div class="tiles" id="tl"></div>';
     $('#sp').onclick = () => sayEn(w, true);
     const sl = $('#sl'), tl = $('#tl'); let k = 0, slots = [];
     groups.forEach(g => { const d = el('<div class="grp"></div>'); for (let j = 0; j < g.length; j++) { const s = el('<div class="sl"></div>'); s.dataset.k = k++; d.appendChild(s); slots.push(s); } sl.appendChild(d); });
@@ -432,7 +459,7 @@ async function gLine(play, words, pool, ctl) {
     play.innerHTML = '<div class="board" id="bd"><svg class="lines" id="sv"></svg><div class="cols"><div class="col" id="ce"></div><div class="col" id="ch"></div></div></div>';
     const bd = $('#bd'), sv = $('#sv'), ce = $('#ce'), ch = $('#ch'); const nodes = {}; let matched = 0; const pairs = []; let sel = null, drag = null;
     en.forEach(w => { const n = el('<div class="node en" data-id="' + w.id + '"><button class="spk sm" aria-label="שמיעה">' + SPK + '</button><span class="t">' + w.en + '</span><i class="dot"></i></div>'); ce.appendChild(n); nodes['e' + w.id] = n; n.querySelector('.spk').onclick = (e) => { e.stopPropagation(); sayEn(w, true); }; n.querySelector('.spk').onpointerdown = (e) => e.stopPropagation(); });
-    he.forEach(w => { const n = el('<div class="node he" data-id="' + w.id + '"><span class="t">' + w.g + '</span><i class="dot"></i></div>'); ch.appendChild(n); nodes['h' + w.id] = n; });
+    he.forEach(w => { const n = el('<div class="node he" data-id="' + w.id + '"><span class="t">' + hw(w) + '</span><i class="dot"></i></div>'); ch.appendChild(n); nodes['h' + w.id] = n; });
     const pt = (n) => { const r = n.querySelector('.dot').getBoundingClientRect(), b = bd.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top }; };
     const line = (a, b, cls) => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', b.x); l.setAttribute('y2', b.y); l.setAttribute('stroke', cls === 'ok' ? '#2E9E6B' : cls === 'bad' ? '#D14175' : '#EF406E'); l.setAttribute('stroke-width', 6); l.setAttribute('stroke-linecap', 'round'); sv.appendChild(l); return l; };
     const redraw = () => { sv.innerHTML = ''; pairs.forEach(p => line(pt(nodes['e' + p]), pt(nodes['h' + p]), 'ok')); };
@@ -475,12 +502,12 @@ async function gDrag(play, words, pool, ctl) {
     play.innerHTML = '<div class="rows" id="rw"></div><div class="tray" id="tr"></div>';
     const rw = $('#rw'), tr = $('#tr'); let matched = 0, sel = null;
     shuffle(words).forEach(w => { const r = el('<div class="row"><button class="spk sm" aria-label="שמיעה">' + SPK + '</button><span class="e">' + w.en + '</span><div class="slot" data-id="' + w.id + '"></div></div>'); rw.appendChild(r); r.querySelector('.spk').onclick = () => sayEn(w, true); });
-    const chips = {}; shuffle(words).forEach(w => { const c = el('<div class="chip" data-id="' + w.id + '">' + w.g + '</div>'); tr.appendChild(c); chips[w.id] = c; });
+    const chips = {}; shuffle(words).forEach(w => { const c = el('<div class="chip" data-id="' + w.id + '">' + hw(w) + '</div>'); tr.appendChild(c); chips[w.id] = c; });
     async function drop(chip, slot) {
       if (locked || !ctl.alive() || slot.classList.contains('full')) return; getCtx();
       const w = words.find(x => x.id === chip.dataset.id);
       if (slot.dataset.id === chip.dataset.id) {
-        slot.textContent = w.g; slot.classList.add('full'); chip.classList.add('used'); chip.classList.remove('sel'); sel = null; matched++; prog(matched, ctl.total);
+        slot.textContent = hw(w); slot.classList.add('full'); chip.classList.add('used'); chip.classList.remove('sel'); sel = null; matched++; prog(matched, ctl.total);
         await success(w); if (matched === words.length) finish();
       } else {
         slot.classList.add('wrong'); ctl.mistakes++; await failure(); if (!ctl.alive()) return; slot.classList.remove('wrong'); chip.classList.remove('sel'); sel = null;
@@ -515,7 +542,7 @@ async function gMemory(play, words, pool, ctl) {
     const cards = shuffle(words.flatMap(w => [{ w, t: 'en' }, { w, t: 'he' }]));
     play.innerHTML = '<div class="mem" id="mm"></div>'; const mm = $('#mm'); let first = null, matched = 0;
     cards.forEach(c => {
-      const b = el('<button class="card ' + c.t + '" ' + (TEST ? 'data-id="' + c.w.id + '" data-t="' + c.t + '"' : '') + '><span class="in"><span class="b">?</span><span class="f">' + (c.t === 'en' ? c.w.en : c.w.g) + '</span></span></button>'); mm.appendChild(b); c.b = b;
+      const b = el('<button class="card ' + c.t + '" ' + (TEST ? 'data-id="' + c.w.id + '" data-t="' + c.t + '"' : '') + '><span class="in"><span class="b">?</span><span class="f">' + (c.t === 'en' ? c.w.en : hw(c.w)) + '</span></span></button>'); mm.appendChild(b); c.b = b;
       b.onclick = async () => {
         if (locked || !ctl.alive() || b.classList.contains('open') || b.classList.contains('match')) return; getCtx();
         b.classList.add('open'); if (c.t === 'en') sayEn(c.w, true);
