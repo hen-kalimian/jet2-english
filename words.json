@@ -690,27 +690,33 @@
   "structs": [
    {
     "id": "s_what_s_your_name",
-    "en": "What's your name?"
+    "en": "What's your name?",
+    "he": "מה שמך?"
    },
    {
     "id": "s_my_name_is",
-    "en": "My name is ..."
+    "en": "My name is ...",
+    "he": "שמי ... / קוראים לי ..."
    },
    {
     "id": "s_how_are_you",
-    "en": "How are you?"
+    "en": "How are you?",
+    "he": "מה שלומך?"
    },
    {
     "id": "s_i_m_fine",
-    "en": "I'm fine."
+    "en": "I'm fine.",
+    "he": "אני בסדר."
    },
    {
     "id": "s_good_morning",
-    "en": "Good morning."
+    "en": "Good morning.",
+    "he": "בוקר טוב."
    },
    {
     "id": "s_what_day_is_it_today",
-    "en": "What day is it today?"
+    "en": "What day is it today?",
+    "he": "איזה יום היום?"
    }
   ]
  },
@@ -1259,59 +1265,73 @@
   "structs": [
    {
     "id": "s_what_s_your_name",
-    "en": "What's your name?"
+    "en": "What's your name?",
+    "he": "מה שמך?"
    },
    {
     "id": "s_my_name_is",
-    "en": "My name is ..."
+    "en": "My name is ...",
+    "he": "שמי ... / קוראים לי ..."
    },
    {
     "id": "s_where_do_you_live",
-    "en": "Where do you live?"
+    "en": "Where do you live?",
+    "he": "איפה אתה גר/ה?"
    },
    {
     "id": "s_i_live_in",
-    "en": "I live in ..."
+    "en": "I live in ...",
+    "he": "אני גר/ה ב..."
    },
    {
     "id": "s_how_old_are_you",
-    "en": "How old are you?"
+    "en": "How old are you?",
+    "he": "בן/בת כמה אתה/את?"
    },
    {
     "id": "s_i_m_years_old",
-    "en": "I'm ... years old."
+    "en": "I'm ... years old.",
+    "he": "אני בן/בת ..."
    },
    {
     "id": "s_i_go_to_school",
-    "en": "I go to ... School."
+    "en": "I go to ... School.",
+    "he": "אני לומד/ת בבית הספר ..."
    },
    {
     "id": "s_do_you_have",
-    "en": "Do you have ... ?"
+    "en": "Do you have ... ?",
+    "he": "יש לך ... ?"
    },
    {
     "id": "s_i_don_t_have",
-    "en": "I don't have ..."
+    "en": "I don't have ...",
+    "he": "אין לי ..."
    },
    {
     "id": "s_let_s_go",
-    "en": "Let's go ..."
+    "en": "Let's go ...",
+    "he": "בואו נלך ..."
    },
    {
     "id": "s_what_s_your",
-    "en": "What's your ... ?"
+    "en": "What's your ... ?",
+    "he": "מה ה... שלך?"
    },
    {
     "id": "s_it_s_street",
-    "en": "It's ... Street."
+    "en": "It's ... Street.",
+    "he": "זה ברחוב ..."
    },
    {
     "id": "s_what_s_your_favorite",
-    "en": "What's your favorite ... ?"
+    "en": "What's your favorite ... ?",
+    "he": "מה ה... האהוב עליך?"
    },
    {
     "id": "s_my_favorite_is",
-    "en": "My favorite ... is ..."
+    "en": "My favorite ... is ...",
+    "he": "ה... האהוב עליי הוא ..."
    }
   ]
  },
@@ -1943,43 +1963,53 @@
   "structs": [
    {
     "id": "s_what_s_the_weather_today",
-    "en": "What's the weather today?"
+    "en": "What's the weather today?",
+    "he": "איך מזג האוויר היום?"
    },
    {
     "id": "s_today_is",
-    "en": "Today is ..."
+    "en": "Today is ...",
+    "he": "היום ..."
    },
    {
     "id": "s_can_you",
-    "en": "Can you ... ?"
+    "en": "Can you ... ?",
+    "he": "אתה יכול/ה ... ?"
    },
    {
     "id": "s_i_can",
-    "en": "I can ..."
+    "en": "I can ...",
+    "he": "אני יכול/ה ..."
    },
    {
     "id": "s_i_can_t",
-    "en": "I can't ..."
+    "en": "I can't ...",
+    "he": "אני לא יכול/ה ..."
    },
    {
     "id": "s_there_s",
-    "en": "There's ..."
+    "en": "There's ...",
+    "he": "יש ..."
    },
    {
     "id": "s_do_you_want",
-    "en": "Do you want ... ?"
+    "en": "Do you want ... ?",
+    "he": "אתה רוצה ... ?"
    },
    {
     "id": "s_i_want",
-    "en": "I want ..."
+    "en": "I want ...",
+    "he": "אני רוצה ..."
    },
    {
     "id": "s_i_don_t_want",
-    "en": "I don't want ..."
+    "en": "I don't want ...",
+    "he": "אני לא רוצה ..."
    },
    {
     "id": "s_there_are",
-    "en": "There are ..."
+    "en": "There are ...",
+    "he": "יש ... (ברבים)"
    }
   ]
  },
@@ -2589,43 +2619,53 @@
   "structs": [
    {
     "id": "s_how_many",
-    "en": "How many ... ?"
+    "en": "How many ... ?",
+    "he": "כמה ... ?"
    },
    {
     "id": "s_what_time_is_it",
-    "en": "What time is it?"
+    "en": "What time is it?",
+    "he": "מה השעה?"
    },
    {
     "id": "s_it_s_o_clock",
-    "en": "It's ... o'clock."
+    "en": "It's ... o'clock.",
+    "he": "השעה ... (עגולה)"
    },
    {
     "id": "s_it_s_half_past",
-    "en": "It's half past ..."
+    "en": "It's half past ...",
+    "he": "השעה ... וחצי"
    },
    {
     "id": "s_what_are_you_good_at",
-    "en": "What are you good at?"
+    "en": "What are you good at?",
+    "he": "במה אתה טוב/ה?"
    },
    {
     "id": "s_i_m_good_at",
-    "en": "I'm good at ..."
+    "en": "I'm good at ...",
+    "he": "אני טוב/ה ב..."
    },
    {
     "id": "s_please_tell_me",
-    "en": "Please tell me ..."
+    "en": "Please tell me ...",
+    "he": "בבקשה תגיד/י לי ..."
    },
    {
     "id": "s_i_know",
-    "en": "I know."
+    "en": "I know.",
+    "he": "אני יודע/ת."
    },
    {
     "id": "s_i_don_t_know",
-    "en": "I don't know."
+    "en": "I don't know.",
+    "he": "אני לא יודע/ת."
    },
    {
     "id": "s_good_idea",
-    "en": "Good idea."
+    "en": "Good idea.",
+    "he": "רעיון טוב."
    }
   ]
  },
@@ -3288,27 +3328,33 @@
   "structs": [
    {
     "id": "s_how_much",
-    "en": "How much ... ?"
+    "en": "How much ... ?",
+    "he": "כמה עולה ... ?"
    },
    {
     "id": "s_do_you_like",
-    "en": "Do you like ... ?"
+    "en": "Do you like ... ?",
+    "he": "אתה אוהב/ת ... ?"
    },
    {
     "id": "s_he_doesn_t",
-    "en": "He doesn't ..."
+    "en": "He doesn't ...",
+    "he": "הוא לא ..."
    },
    {
     "id": "s_she_doesn_t",
-    "en": "She doesn't ..."
+    "en": "She doesn't ...",
+    "he": "היא לא ..."
    },
    {
     "id": "s_are_you",
-    "en": "Are you ... ?"
+    "en": "Are you ... ?",
+    "he": "האם אתה/את ... ?"
    },
    {
     "id": "s_how_are_you_going_to",
-    "en": "How are you going to ... ?"
+    "en": "How are you going to ... ?",
+    "he": "איך אתה מתכוון ל... ?"
    }
   ]
  },
@@ -3979,31 +4025,38 @@
   "structs": [
    {
     "id": "s_does_he",
-    "en": "Does he ... ?"
+    "en": "Does he ... ?",
+    "he": "האם הוא ... ?"
    },
    {
     "id": "s_does_she",
-    "en": "Does she ... ?"
+    "en": "Does she ... ?",
+    "he": "האם היא ... ?"
    },
    {
     "id": "s_how_do_you_feel",
-    "en": "How do you feel?"
+    "en": "How do you feel?",
+    "he": "איך אתה מרגיש/ה?"
    },
    {
     "id": "s_show_me",
-    "en": "Show me ..."
+    "en": "Show me ...",
+    "he": "תראה/י לי ..."
    },
    {
     "id": "s_lots_of",
-    "en": "lots of ..."
+    "en": "lots of ...",
+    "he": "הרבה ..."
    },
    {
     "id": "s_what_do_you_want_to_do",
-    "en": "What do you want to do ... ?"
+    "en": "What do you want to do ... ?",
+    "he": "מה אתה רוצה לעשות ... ?"
    },
    {
     "id": "s_excuse_me_please",
-    "en": "Excuse me, please."
+    "en": "Excuse me, please.",
+    "he": "סליחה, בבקשה."
    }
   ]
  }

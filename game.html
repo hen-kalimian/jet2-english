@@ -178,11 +178,14 @@ function tone(freqs, dur, type = 'sine', vol = .18) {
 }
 const chime = () => tone([660, 880, 1175], .11);
 const buzz = () => tone([180, 140], .16, 'square', .12);
+let playTok = 0, playPrev = null;
 function playUrl(url, force) {
   return new Promise(res => {
     if (muted && !force) return res();
-    let done = false; const fin = () => { if (!done) { done = true; A.onended = A.onerror = null; res(); } };
-    A.onended = fin; A.onerror = fin; setTimeout(fin, 6000);
+    if (playPrev) playPrev();                      // השמעה חדשה מפסיקה את הקודמת, והקודמת מסתיימת מיד
+    const tok = ++playTok; let done = false;
+    const fin = () => { if (done) return; done = true; if (tok === playTok) { A.onended = A.onerror = null; playPrev = null; } res(); };
+    playPrev = fin; A.onended = fin; A.onerror = fin; setTimeout(fin, 7000);
     A.src = url; const p = A.play(); if (p && p.catch) p.catch(fin);
   });
 }
@@ -193,11 +196,15 @@ const enUrl = (w) => 'audio/en/' + w.id + '.mp3';
 const heUrl = (w) => 'audio/he/' + w.hid + '.mp3';
 const sayEn = (w, force) => playUrl(enUrl(w), force);
 // הצלחה: עברית ואז אנגלית (למשל: צהוב, yellow), ושתי שניות לפחות עד המילה הבאה
+// הנעילה נמשכת עד שההשמעה נגמרה וגם לפחות שתי שניות, כדי שאי אפשר ללחוץ באמצע או לנחש
+function setLock(v) { locked = v; app.classList.toggle('locked', v); }
 async function success(w) {
-  await Promise.all([ (async () => { await chime(); await playUrl(heUrl(w)); await sleep(150); await playUrl(enUrl(w)); })(), lockFor(LOCK_MS) ]);
+  setLock(true);
+  await Promise.all([ (async () => { await chime(); await playUrl(heUrl(w)); await sleep(150); await playUrl(enUrl(w)); })(), sleep(LOCK_MS) ]);
+  setLock(false);
 }
-async function failure() { await Promise.all([ buzz(), lockFor(LOCK_MS) ]); }
-function lockFor(ms) { locked = true; app.classList.add('locked'); return sleep(ms).then(() => { locked = false; app.classList.remove('locked'); }); }
+async function failure() { setLock(true); await Promise.all([ buzz(), sleep(LOCK_MS) ]); setLock(false); }
+async function lockFor(ms) { setLock(true); await sleep(ms); setLock(false); }
 function preload(words) { words.forEach(w => { fetch(enUrl(w)).catch(() => {}); fetch(heUrl(w)).catch(() => {}); }); }
 
 /* ---------- התקדמות ---------- */

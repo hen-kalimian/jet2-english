@@ -68,7 +68,7 @@ fetch('words.json').then(r=>r.json()).then(D=>{
     nav.insertAdjacentHTML('beforeend','<a href="#'+c.id+'">פרק '+c.num+' <span>'+c.name+'</span></a>');
     let h='<section id="'+c.id+'"><h2>פרק '+c.num+': <span class="e">'+c.name+'</span> <small>'+c.note+'</small></h2>';
     c.parts.forEach(p=>{ h+='<div class="part"><h3>'+p.title+'</h3><div class="words">'+p.words.map(w=>'<div class="w"><button class="spk" data-id="'+w.id+'" aria-label="שמיעה: '+w.en+'">'+SPK+'</button><span class="en">'+w.en+'</span><span class="he">'+w.he+'</span></div>').join('')+'</div></div>'; });
-    if(c.structs&&c.structs.length) h+='<div class="part"><h3>משפטי מבנה</h3><div class="struct">'+c.structs.map(s=>'<div class="w"><button class="spk" data-id="'+s.id+'" aria-label="שמיעה">'+SPK+'</button><span class="en">'+s.en+'</span></div>').join('')+'</div></div>';
+    if(c.structs&&c.structs.length) h+='<div class="part"><h3>משפטי מבנה</h3><div class="struct">'+c.structs.map(s=>'<div class="w"><button class="spk" data-id="'+s.id+'" aria-label="שמיעה">'+SPK+'</button><span class="en">'+s.en+'</span><span class="he">'+s.he+'</span></div>').join('')+'</div></div>';
     main.insertAdjacentHTML('beforeend',h+'</section>');
   });
   main.addEventListener('click',e=>{const b=e.target.closest('.spk'); if(b) say(b,b.dataset.id);});
