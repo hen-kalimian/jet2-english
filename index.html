@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אוצר מילים Jet 2 | לדבר עם ילדים</title>
+<style>
+@font-face{font-family:Rubik;font-weight:400;src:url(fonts/Rubik-400-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:400;src:url(fonts/Rubik-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-weight:600;src:url(fonts/Rubik-600-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:600;src:url(fonts/Rubik-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-weight:700;src:url(fonts/Rubik-700-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:700;src:url(fonts/Rubik-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--pink:#FDE1EA;--pink2:#FBC5D6;--fux:#EF406E;--deep:#B8236B;--mint:#D6F1E5;--sky:#D9EEFA;--ink:#4A2C3A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Rubik,Arial,sans-serif;background:#FFF8FA;color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+header{text-align:center}
+.logo{width:170px;height:auto;display:block;margin:6px auto 0}
+h1{color:var(--deep);font-size:27px;margin:6px 0 4px}
+.sub{margin:0 0 12px;font-size:16px}
+.cta{display:inline-block;background:var(--fux);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:12px 26px;border-radius:26px}
+nav{position:sticky;top:0;z-index:5;background:#FFF8FA;padding:10px 0;margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;border-bottom:2px dotted var(--pink2)}
+nav a{padding:7px 14px;border-radius:18px;background:var(--pink);color:var(--deep);text-decoration:none;font-weight:600;font-size:15px}
+nav a:nth-child(3n+2){background:var(--mint)}
+nav a:nth-child(3n){background:var(--sky)}
+nav a span{direction:ltr;display:inline-block}
+section{margin-top:22px;scroll-margin-top:64px}
+h2{margin:0 0 4px;font-size:23px;color:var(--deep);background:var(--pink);border-radius:16px;padding:10px 14px}
+h2 .e{direction:ltr;display:inline-block}
+h2 small{font-weight:400;font-size:15px;color:var(--ink)}
+.part{background:#fff;border:2px solid var(--pink2);border-radius:16px;padding:10px 12px;margin-top:12px}
+.part h3{margin:0 0 8px;font-size:17px;color:var(--fux)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.w{display:flex;align-items:center;gap:10px;background:#FFF8FA;border-radius:12px;padding:6px 8px;border:1px solid #F6DCE5}
+.w .en{direction:ltr;font-weight:700;font-size:18px;flex:1;text-align:left}
+.w .he{font-size:16px;color:var(--ink);text-align:right;flex:1}
+.spk{width:40px;height:40px;border-radius:50%;border:2px solid var(--fux);background:var(--pink);display:grid;place-items:center;padding:0;flex:none;cursor:pointer}
+.spk svg{width:22px;height:22px;fill:var(--fux)}
+.spk.on{background:var(--fux)}
+.spk.on svg{fill:#fff}
+.struct{display:flex;flex-direction:column;gap:6px}
+.struct .w{background:var(--sky);border-color:#BFE0F2}
+.struct .en{font-weight:600}
+footer{text-align:center;margin-top:30px;font-size:14px;color:#7a5a68}
+@media print{nav,.cta,.spk{display:none}.part{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img class="logo" src="logo.png" alt="לדבר עם ילדים, חן קלימיאן קלינאית תקשורת">
+<h1>אוצר מילים Jet 2</h1>
+<p class="sub">כל המילים מכל הפרקים, ולחצן רמקול לשמיעה באנגלית אמריקאית</p>
+<a class="cta" href="game.html">למשחק התרגול</a>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<footer>המילים לפי ספר המורה של Jet 2 (Eric Cohen Books). התרגום לעברית הוכן עבור התרגול.</footer>
+</div>
+<script>
+const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const A=new Audio(); let cur=null;
+function say(btn,id){ if(cur) cur.classList.remove('on'); A.pause(); cur=btn; btn.classList.add('on'); A.src='audio/en/'+id+'.mp3'; A.onended=A.onerror=()=>btn.classList.remove('on'); const p=A.play(); if(p&&p.catch)p.catch(()=>btn.classList.remove('on')); }
+fetch('words.json').then(r=>r.json()).then(D=>{
+  const nav=document.getElementById('nav'), main=document.getElementById('main');
+  D.forEach(c=>{
+    nav.insertAdjacentHTML('beforeend','<a href="#'+c.id+'">פרק '+c.num+' <span>'+c.name+'</span></a>');
+    let h='<section id="'+c.id+'"><h2>פרק '+c.num+': <span class="e">'+c.name+'</span> <small>'+c.note+'</small></h2>';
+    c.parts.forEach(p=>{ h+='<div class="part"><h3>'+p.title+'</h3><div class="words">'+p.words.map(w=>'<div class="w"><button class="spk" data-id="'+w.id+'" aria-label="שמיעה: '+w.en+'">'+SPK+'</button><span class="en">'+w.en+'</span><span class="he">'+w.he+'</span></div>').join('')+'</div></div>'; });
+    if(c.structs&&c.structs.length) h+='<div class="part"><h3>משפטי מבנה</h3><div class="struct">'+c.structs.map(s=>'<div class="w"><button class="spk" data-id="'+s.id+'" aria-label="שמיעה">'+SPK+'</button><span class="en">'+s.en+'</span></div>').join('')+'</div></div>';
+    main.insertAdjacentHTML('beforeend',h+'</section>');
+  });
+  main.addEventListener('click',e=>{const b=e.target.closest('.spk'); if(b) say(b,b.dataset.id);});
+});
+</script>
+</body>
+</html>

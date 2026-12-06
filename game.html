@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>משחק אוצר מילים Jet 2 | לדבר עם ילדים</title>
+<style>
+@font-face{font-family:Rubik;font-weight:400;src:url(fonts/Rubik-400-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:400;src:url(fonts/Rubik-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-weight:600;src:url(fonts/Rubik-600-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:600;src:url(fonts/Rubik-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Rubik;font-weight:700;src:url(fonts/Rubik-700-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Rubik;font-weight:700;src:url(fonts/Rubik-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--pink:#FDE1EA;--pink2:#FBC5D6;--fux:#EF406E;--deep:#B8236B;--mint:#D6F1E5;--mint2:#9ED9BD;--sky:#D9EEFA;--ink:#4A2C3A;--ok:#2E9E6B;--bad:#D14175}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Rubik,Arial,sans-serif;background:#FFF8FA;color:var(--ink);overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 14px calc(18px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--pink2);background:#fff;display:grid;place-items:center;padding:0}
+.iconbtn svg{width:22px;height:22px;fill:none;stroke:var(--deep);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn.off svg .wave{display:none}
+.iconbtn.off svg .x{display:block}
+.iconbtn svg .x{display:none}
+.title{font-weight:700;color:var(--deep);font-size:18px;text-align:center;flex:1}
+.title small{display:block;font-weight:400;font-size:13px;color:var(--ink)}
+.logo{display:block;margin:4px auto 0;width:150px;height:auto}
+h1{font-size:24px;color:var(--deep);text-align:center;margin:6px 0 2px}
+.sub{text-align:center;margin:0 0 12px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chap{background:#fff;border:2px solid var(--pink2);border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.chap:active{background:var(--pink)}
+.chap .n{width:48px;height:48px;border-radius:50%;background:var(--pink);color:var(--fux);font-weight:700;font-size:26px;display:grid;place-items:center}
+.chap:nth-child(3n+2) .n{background:var(--mint);color:var(--ok)}
+.chap:nth-child(3n) .n{background:var(--sky);color:#2B7BB0}
+.chap .en{font-weight:700;font-size:17px;direction:ltr;color:var(--ink)}
+.chap .he{font-size:14px;color:var(--deep)}
+.chap .pr{font-size:13px;color:#7a5a68}
+.link{display:block;text-align:center;margin:16px auto 0;color:var(--deep);font-weight:600;text-decoration:underline;font-size:16px}
+.stages{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.stage{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--pink2);border-radius:16px;padding:10px 14px;text-align:right;width:100%}
+.stage:active{background:var(--pink)}
+.stage .sn{width:42px;height:42px;border-radius:50%;background:var(--pink);color:var(--fux);font-weight:700;font-size:20px;display:grid;place-items:center;flex:none}
+.stage .st{flex:1}
+.stage .st b{display:block;font-size:18px;color:var(--ink)}
+.stage .st span{font-size:13px;color:#7a5a68}
+.stars{display:flex;gap:2px;direction:ltr}
+.stars svg{width:20px;height:20px;fill:#E7D3DB}
+.stars svg.on{fill:#F6B73C}
+.bar{height:10px;border-radius:6px;background:var(--pink);overflow:hidden;margin:6px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--fux);transition:width .3s}
+.ins{text-align:center;font-weight:600;font-size:19px;color:var(--deep);margin:6px 0 10px}
+.play{flex:1;display:flex;flex-direction:column}
+.locked .play{cursor:progress}
+.big{direction:ltr;font-size:34px;font-weight:700;text-align:center;color:var(--ink);margin:6px 0}
+.bigrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 14px}
+.spk{width:46px;height:46px;border-radius:50%;border:2px solid var(--fux);background:var(--pink);display:grid;place-items:center;padding:0;flex:none}
+.spk svg{width:24px;height:24px;fill:var(--fux)}
+.spk.sm{width:36px;height:36px}
+.spk.sm svg{width:19px;height:19px}
+.spk.lg{width:92px;height:92px}
+.spk.lg svg{width:50px;height:50px}
+.opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+.opt{min-height:56px;border-radius:16px;border:2px solid var(--pink2);background:#fff;font-size:20px;font-weight:600;color:var(--ink);padding:8px 10px}
+.opt.en{direction:ltr}
+.opt:active{background:var(--pink)}
+.opt.good{background:var(--mint);border-color:var(--ok)}
+.opt.wrong{background:#FDE6EE;border-color:var(--bad);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.center{display:flex;justify-content:center}
+.board{position:relative;direction:ltr;margin-top:4px}
+.board svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cols{display:flex;justify-content:space-between;gap:44px}
+.col{flex:1;display:flex;flex-direction:column;gap:9px}
+.node{position:relative;min-height:46px;border:2px solid var(--pink2);background:#fff;border-radius:14px;display:flex;align-items:center;gap:6px;padding:4px 8px;font-size:18px;font-weight:600;touch-action:none}
+.node.sel{background:var(--pink);border-color:var(--fux)}
+.node.done{background:var(--mint);border-color:var(--ok)}
+.node.wrong{border-color:var(--bad);background:#FDE6EE;animation:shake .35s}
+.node .t{flex:1;text-align:center}
+.node.en .t{direction:ltr}
+.node.he .t{direction:rtl}
+.dot{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--fux);border:2px solid #fff}
+.node.en .dot{right:-9px}
+.node.he .dot{left:-9px}
+.node.done .dot{background:var(--ok)}
+.rows{display:flex;flex-direction:column;gap:8px;direction:ltr}
+.row{display:flex;align-items:center;gap:8px}
+.row .e{flex:1;font-size:19px;font-weight:700;text-align:left}
+.slot{width:48%;min-height:46px;border:2px dashed var(--pink2);border-radius:14px;display:grid;place-items:center;font-size:18px;font-weight:600;background:#fff;direction:rtl}
+.slot.over{background:var(--pink);border-color:var(--fux)}
+.slot.full{border-style:solid;background:var(--mint);border-color:var(--ok)}
+.slot.wrong{border-color:var(--bad);animation:shake .35s}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;padding-top:12px;border-top:2px dotted var(--pink2)}
+.chip{padding:8px 14px;border-radius:14px;background:var(--sky);border:2px solid #9CCBE6;font-size:18px;font-weight:600;touch-action:none;direction:rtl}
+.chip.sel{background:var(--pink);border-color:var(--fux)}
+.chip.used{display:none}
+.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(184,35,107,.25)}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.card{aspect-ratio:3/4;perspective:600px;border:0;background:none;padding:0}
+.card .in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.card.open .in,.card.match .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;padding:3px;text-align:center;font-weight:700;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.card .b{background:var(--pink2);color:#fff;font-size:30px;border:2px solid var(--fux)}
+.card .f{transform:rotateY(180deg);background:#fff;border:2px solid var(--pink2)}
+.card.en .f{direction:ltr;background:var(--sky);border-color:#9CCBE6}
+.card.match .f{background:var(--mint);border-color:var(--ok)}
+.hint{text-align:center;font-size:22px;font-weight:700;color:var(--deep);margin:2px 0 10px}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 14px;direction:ltr;margin:8px 0 14px}
+.grp{display:flex;gap:5px}
+.sl{width:34px;height:44px;border-bottom:4px solid var(--fux);display:grid;place-items:center;font-size:26px;font-weight:700;text-transform:lowercase}
+.sl.f{border-color:var(--ok)}
+.sl.wr{border-color:var(--bad);animation:shake .35s}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;direction:ltr}
+.tile{width:46px;height:50px;border-radius:12px;background:var(--sky);border:2px solid #9CCBE6;font-size:25px;font-weight:700}
+.tile:disabled{opacity:.25}
+.end{text-align:center;margin-top:30px}
+.end .stars{justify-content:center}
+.end .stars svg{width:54px;height:54px;animation:pop .5s both}
+.end .stars svg:nth-child(2){animation-delay:.15s}.end .stars svg:nth-child(3){animation-delay:.3s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.end h2{color:var(--deep);font-size:28px;margin:14px 0 6px}
+.btn{display:block;margin:12px auto 0;min-width:210px;padding:13px 22px;border-radius:26px;border:0;background:var(--fux);color:#fff;font-size:19px;font-weight:700}
+.btn.alt{background:#fff;color:var(--deep);border:2px solid var(--pink2)}
+.pgv{font-size:15px;margin-top:6px}
+.pill{display:inline-grid;place-items:center;min-width:42px;height:30px;padding:0 10px;border-radius:15px;color:#fff;font-weight:700;font-size:16px;direction:ltr}
+.pill.big{min-width:64px;height:40px;font-size:24px;border-radius:20px}
+.pill.huge{min-width:150px;height:150px;border-radius:50%;font-size:68px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.chap .cs{font-size:14px;display:flex;align-items:center;gap:6px}
+.chs{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:18px;color:var(--deep);margin:6px 0 4px}
+.stage .nt{font-size:13px;color:#9a7f8b}
+.rnd{width:100%;max-width:420px;margin-top:18px;border-radius:20px;background:var(--deep)}
+.lastr{text-align:center;margin:8px 0 0;font-size:15px}
+.legend{text-align:center;font-size:14px;margin:12px 6px 0;color:#6a4a58}
+.legend .lg{color:hsl(150,58%,34%)}.legend .lr{color:hsl(352,72%,48%)}
+.ans{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:6px}
+.ans input{width:100%;height:58px;border-radius:16px;border:2px solid var(--pink2);padding:0 14px;font-size:22px;font-family:inherit;text-align:center;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.ans input:focus{outline:none;border-color:var(--fux)}
+.ans input.good{background:var(--mint);border-color:var(--ok)}
+.ans input.wrong{background:#FDE6EE;border-color:var(--bad);animation:shake .35s}
+.skip{display:block;margin:12px auto 0;background:none;border:0;color:var(--deep);text-decoration:underline;font-size:15px}
+@media (max-width:380px){.big{font-size:30px}.opt{font-size:18px}.node{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search);
+const TEST = Q.has('test');
+const LOCK_MS = Q.has('fast') ? 120 : 2000;          // השהיה בין מילה למילה: מונעת ניחוש
+const TYPES = [
+  {k:'quiz',  n:'חידון',        ins:'מה פירוש המילה?'},
+  {k:'line',  n:'מתיחת קו',     ins:'חברו כל מילה באנגלית לתרגום שלה'},
+  {k:'drag',  n:'פאזל התאמה',   ins:'גררו כל מילה בעברית אל המילה באנגלית'},
+  {k:'listen',n:'הקשבה',        ins:'איזו מילה שמעתם?'},
+  {k:'memory',n:'זיכרון',       ins:'מצאו זוגות: מילה באנגלית והתרגום שלה'},
+  {k:'spell', n:'איות',         ins:'הרכיבו את המילה ששמעתם'}
+];
+const $ = (s, r = document) => r.querySelector(s);
+const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const SPK = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#EF406E" stroke-width="2" stroke-linecap="round"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z"/></svg>';
+const app = $('#app');
+let DATA = [], muted = false, locked = false, ctx = null, runId = 0;
+
+/* ---------- קול ---------- */
+const A = new Audio(); A.preload = 'auto';
+function getCtx() { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
+function tone(freqs, dur, type = 'sine', vol = .18) {
+  if (muted) return Promise.resolve(); const c = getCtx(); if (!c) return Promise.resolve();
+  let t = c.currentTime;
+  freqs.forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(vol, t + i * dur); g.gain.exponentialRampToValueAtTime(.001, t + (i + 1) * dur); o.start(t + i * dur); o.stop(t + (i + 1) * dur); });
+  return sleep(freqs.length * dur * 1000);
+}
+const chime = () => tone([660, 880, 1175], .11);
+const buzz = () => tone([180, 140], .16, 'square', .12);
+function playUrl(url, force) {
+  return new Promise(res => {
+    if (muted && !force) return res();
+    let done = false; const fin = () => { if (!done) { done = true; A.onended = A.onerror = null; res(); } };
+    A.onended = fin; A.onerror = fin; setTimeout(fin, 6000);
+    A.src = url; const p = A.play(); if (p && p.catch) p.catch(fin);
+  });
+}
+// פתיחת השמעה באייפון: נגינה שקטה אחת בתוך נגיעה ראשונה של המשתמש
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+document.addEventListener('pointerdown', () => { try { A.src = SILENT; const p = A.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} getCtx(); }, { once: true, capture: true });
+const enUrl = (w) => 'audio/en/' + w.id + '.mp3';
+const heUrl = (w) => 'audio/he/' + w.hid + '.mp3';
+const sayEn = (w, force) => playUrl(enUrl(w), force);
+// הצלחה: עברית ואז אנגלית (למשל: צהוב, yellow), ושתי שניות לפחות עד המילה הבאה
+async function success(w) {
+  await Promise.all([ (async () => { await chime(); await playUrl(heUrl(w)); await sleep(150); await playUrl(enUrl(w)); })(), lockFor(LOCK_MS) ]);
+}
+async function failure() { await Promise.all([ buzz(), lockFor(LOCK_MS) ]); }
+function lockFor(ms) { locked = true; app.classList.add('locked'); return sleep(ms).then(() => { locked = false; app.classList.remove('locked'); }); }
+function preload(words) { words.forEach(w => { fetch(enUrl(w)).catch(() => {}); fetch(heUrl(w)).catch(() => {}); }); }
+
+/* ---------- התקדמות ---------- */
+// ציון לפי הניסיונות: כל טעות מוסיפה ניסיון נוסף, ולכן הציון הוא מילים חלקי כל הניסיונות (בלי טעויות: 100)
+const scoreOf = (mistakes, total) => Math.round(100 * total / (total + mistakes));
+// 90 ומעלה ירוק, מתחת ל-60 אדום, ובאמצע מדרג מאדום דרך כתום וצהוב לירוק
+const scoreColor = (s) => s >= 90 ? 'hsl(150,58%,34%)' : s < 60 ? 'hsl(352,72%,48%)' : 'hsl(' + Math.round((s - 60) / 30 * 130 + 8) + ',80%,44%)';
+const pill = (s, cls = '') => s == null ? '' : '<span class="pill ' + cls + '" style="background:' + scoreColor(s) + '">' + s + '</span>';
+const getP = () => { try { return JSON.parse(localStorage.getItem('jet2.s') || '{}'); } catch (e) { return {}; } };
+// שומרים את הציון הטוב ביותר של השלב, כדי שאפשר תמיד לשחק שוב ולתקן
+const setP = (c, i, s) => { const p = getP(); const k = c + '.' + i; p[k] = { best: Math.max((p[k] && p[k].best) || 0, s), last: s }; try { localStorage.setItem('jet2.s', JSON.stringify(p)); } catch (e) {} };
+const stageBest = (p, c, i) => p[c + '.' + i] ? p[c + '.' + i].best : null;
+const chapterScore = (p, c, n) => { const v = []; for (let i = 0; i < n; i++) { const b = stageBest(p, c, i); if (b != null) v.push(b); } return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+const getR = () => { try { return JSON.parse(localStorage.getItem('jet2.r') || '{}'); } catch (e) { return {}; } };
+const setR = (o) => { try { localStorage.setItem('jet2.r', JSON.stringify(o)); } catch (e) {} };
+const stagesOf = (c) => {
+  const all = c.parts.flatMap(p => p.words), n = all.length, k = Math.max(1, Math.round(n / 7)), base = Math.floor(n / k), extra = n % k, out = []; let at = 0;
+  for (let i = 0; i < k; i++) { const sz = base + (i < extra ? 1 : 0); out.push({ words: all.slice(at, at + sz), type: TYPES[i % TYPES.length] }); at += sz; }
+  return out;
+};
+const starsHtml = (n) => '<span class="stars">' + [1, 2, 3].map(i => STAR.replace('<svg', '<svg class="' + (i <= n ? 'on' : '') + '"')).join('') + '</span>';
+const muteBtn = () => '<button class="iconbtn' + (muted ? ' off' : '') + '" id="mute" aria-label="השתקה"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#FDE1EA"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>';
+const backBtn = (label) => '<button class="iconbtn" id="back" aria-label="' + label + '"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
+function bindMute() { const b = $('#mute'); if (b) b.onclick = () => { muted = !muted; b.classList.toggle('off', muted); A.pause(); }; }
+
+/* ---------- מסכים ---------- */
+const verdict = (s) => s >= 90 ? 'כל הכבוד!' : s >= 60 ? 'יפה מאוד, אפשר לשפר' : 'ממשיכים לתרגל ומשתפרים';
+const scoreNote = '<p class="pgv">הציון נקבע לפי מספר הניסיונות. אפשר תמיד לשחק שוב ולתקן.</p>';
+function home() {
+  runId++; locked = false; app.classList.remove('locked'); A.pause();
+  const p = getP(), r = getR();
+  app.innerHTML = '<div class="top"><span style="width:44px"></span><span class="title"></span>' + muteBtn() + '</div>' +
+    '<img class="logo" src="logo.png" alt="לדבר עם ילדים, חן קלימיאן קלינאית תקשורת">' +
+    '<h1>אוצר מילים Jet 2</h1><p class="sub">בחרו פרק לתרגול</p><div class="grid" id="g"></div>' +
+    '<button class="btn rnd" id="rnd">תרגול אקראי של 25 מילים מכל הפרקים</button>' +
+    (r.last ? '<p class="lastr">הציון בתרגול האקראי האחרון: ' + pill(r.last.score) + '</p>' : '') +
+    '<p class="legend">הציון נקבע לפי מספר הניסיונות: <b class="lg">ירוק</b> מ-90 ומעלה, <b class="lr">אדום</b> מתחת ל-60. אפשר תמיד לשחק שוב ולשפר.</p>' +
+    '<a class="link" href="index.html">לרשימת המילים עם הרמקולים</a>';
+  const g = $('#g');
+  DATA.forEach(c => {
+    const st = stagesOf(c); const done = st.filter((s, i) => stageBest(p, c.id, i) != null).length; const cs = chapterScore(p, c.id, st.length);
+    const b = el('<button class="chap" data-c="' + c.id + '"><span class="n">' + c.num + '</span><span class="en">' + c.name + '</span><span class="he">' + c.note + '</span><span class="pr">' + done + ' מתוך ' + st.length + ' שלבים</span>' + (cs != null ? '<span class="cs">ציון ' + pill(cs) + '</span>' : '') + '</button>');
+    b.onclick = () => { getCtx(); chapter(c.id); }; g.appendChild(b);
+  });
+  $('#rnd').onclick = () => { getCtx(); randomPractice(); };
+  bindMute();
+}
+function chapter(cid) {
+  runId++; A.pause();
+  const c = DATA.find(x => x.id === cid), st = stagesOf(c), p = getP(), cs = chapterScore(p, cid, st.length);
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לפרקים') + '<span class="title">פרק ' + c.num + '<small dir="ltr">' + c.name + '</small></span>' + muteBtn() + '</div>' +
+    (cs != null ? '<div class="chs">ציון הפרק: ' + pill(cs, 'big') + '</div>' : '') + '<div class="stages" id="s"></div>';
+  $('#back').onclick = home; bindMute();
+  st.forEach((s, i) => {
+    const sc = stageBest(p, cid, i);
+    const b = el('<button class="stage" data-i="' + i + '"><span class="sn">' + (i + 1) + '</span><span class="st"><b>' + s.type.n + '</b><span>' + s.words.length + ' מילים</span></span>' + (sc != null ? pill(sc) : '<span class="nt">עוד לא שוחק</span>') + '</button>');
+    b.onclick = () => { getCtx(); stage(cid, i); }; $('#s').appendChild(b);
+  });
+}
+function shell(c, i, s) {
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לשלבים') + '<span class="title">שלב ' + (i + 1) + ' · ' + s.type.n + '<small>פרק ' + c.num + ' · <span dir="ltr">' + c.name + '</span></small></span>' + muteBtn() + '</div>' +
+    '<div class="bar"><i id="pb"></i></div><div class="ins">' + s.type.ins + '</div><div class="play" id="play"></div>';
+  $('#back').onclick = () => chapter(c.id); bindMute();
+}
+const prog = (n, t) => { const b = $('#pb'); if (b) b.style.width = (n / t * 100) + '%'; };
+
+async function stage(cid, i) {
+  const my = ++runId; const c = DATA.find(x => x.id === cid), s = stagesOf(c)[i];
+  const pool = c.parts.flatMap(p => p.words);
+  shell(c, i, s); preload(s.words); locked = false; app.classList.remove('locked');
+  const ctl = { alive: () => my === runId, mistakes: 0, total: s.words.length, solved: 0 };
+  const play = $('#play');
+  const fn = { quiz: gQuiz, listen: gListen, line: gLine, drag: gDrag, memory: gMemory, spell: gSpell }[s.type.k];
+  await fn(play, s.words, pool, ctl);
+  if (!ctl.alive()) return;
+  prog(ctl.total, ctl.total);
+  const score = scoreOf(ctl.mistakes, ctl.total), before = stageBest(getP(), cid, i);
+  setP(cid, i, score); await sleep(500); if (!ctl.alive()) return; tone([523, 659, 784, 1047], .13);
+  const last = stagesOf(c).length - 1, best = Math.max(score, before || 0);
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לשלבים') + '<span class="title"></span>' + muteBtn() + '</div><div class="end">' + pill(score, 'huge') +
+    '<h2>' + verdict(score) + '</h2><p class="pgv">שלב ' + (i + 1) + ' (' + s.type.n + '), ' + ctl.mistakes + ' טעויות</p>' + (best > score ? '<p class="pgv">הציון הטוב ביותר בשלב: ' + pill(best) + '</p>' : '') + scoreNote +
+    (i < last ? '<button class="btn" id="nx">לשלב הבא</button>' : '') + '<button class="btn alt" id="rp">לשחק שוב ולשפר</button><button class="btn alt" id="ls">לרשימת השלבים</button></div>';
+  $('#back').onclick = () => chapter(cid); bindMute();
+  if ($('#nx')) $('#nx').onclick = () => stage(cid, i + 1);
+  $('#rp').onclick = () => stage(cid, i); $('#ls').onclick = () => chapter(cid);
+}
+
+/* ---------- תרגול אקראי: 25 מילים מכל הפרקים, כותבים את הפירוש בעברית ---------- */
+const HEB_FIN = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+const norm = (s) => String(s).replace(/[֑-ׇ]/g, '').replace(/["'׳״`´’.,!?;:()\-־]/g, '').replace(/[ךםןףץ]/g, c => HEB_FIN[c]).replace(/\s+/g, ' ').trim();
+const skel = (s) => norm(s).replace(/[יו]/g, '');
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+// התשובה מתקבלת אם היא אחד הפירושים (בכתיב מלא או חסר, עם ל' בתחילת פועל או בלעדיה), או טעות הקלדה אחת במילה ארוכה
+function matches(v, w) {
+  const n = norm(v), k = skel(v); if (!n) return false;
+  return w.a.some(x => {
+    const m = norm(x), mk = skel(x);
+    if (mk === k || m === n) return true;
+    if (m.startsWith('ל') && m.length > 3 && skel(m.slice(1)) === k) return true;
+    if (n.startsWith('ל') && n.length > 3 && skel(n.slice(1)) === mk) return true;
+    return m.length >= 6 && n.length >= 6 && lev(m, n) <= 1;
+  });
+}
+function pickRandom() {
+  const r = getR(), lastIds = new Set(r.lastIds || []), seen = new Set(), out = [];
+  const take = (arr, n) => { let k = 0; for (const w of arr) { const key = w.en.toLowerCase(); if (seen.has(key) || lastIds.has(w.id)) continue; seen.add(key); out.push(w); if (++k === n) break; } };
+  DATA.forEach(c => take(shuffle(c.parts.flatMap(p => p.words)), 4));
+  take(shuffle(DATA.flatMap(c => c.parts.flatMap(p => p.words))), 25 - out.length);
+  return shuffle(out);
+}
+async function randomPractice() {
+  const my = ++runId; const words = pickRandom(); preload(words); locked = false; app.classList.remove('locked');
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לפרקים') + '<span class="title">תרגול אקראי<small>25 מילים מכל הפרקים</small></span>' + muteBtn() + '</div>' +
+    '<div class="bar"><i id="pb"></i></div><div class="ins">כתבו את הפירוש של המילה בעברית</div><div class="play" id="play"></div>';
+  $('#back').onclick = home; bindMute();
+  const ctl = { alive: () => my === runId, mistakes: 0, total: words.length }; const play = $('#play');
+  const q = words.slice(); let solved = 0;
+  while (q.length && ctl.alive()) {
+    const w = q.shift();
+    const res = await new Promise(resolve => {
+      play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="big">' + w.en + '</div>' +
+        '<form class="ans" id="fm"><input id="in" type="text" dir="rtl" lang="he" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="כתבו כאן בעברית"><button class="btn" id="ok" type="submit">בדיקה</button></form>' +
+        '<button class="skip" id="sk" type="button">דלגו על המילה</button>';
+      const inp = $('#in'); $('#sp').onclick = () => sayEn(w, true);
+      $('#fm').onsubmit = async (e) => {
+        e.preventDefault(); if (locked || !ctl.alive() || !inp.value.trim()) return; getCtx(); inp.blur();
+        if (matches(inp.value, w)) { inp.classList.add('good'); inp.disabled = true; await success(w); resolve('ok'); }
+        else { inp.classList.add('wrong'); ctl.mistakes++; await failure(); if (!ctl.alive()) return; inp.classList.remove('wrong'); inp.focus(); }
+      };
+      $('#sk').onclick = async () => { if (locked || !ctl.alive()) return; ctl.mistakes++; await lockFor(LOCK_MS); resolve('skip'); };
+      if (TEST) play.dataset.acc = JSON.stringify(w.a);
+      sayEn(w); setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+    });
+    if (!ctl.alive()) return;
+    if (res === 'ok') { solved++; prog(solved, ctl.total); } else q.splice(Math.min(q.length, 3), 0, w);
+  }
+  if (!ctl.alive()) return;
+  prog(ctl.total, ctl.total);
+  const score = scoreOf(ctl.mistakes, ctl.total); setR({ last: { score, date: Date.now() }, lastIds: words.map(w => w.id) });
+  await sleep(500); tone([523, 659, 784, 1047], .13);
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לפרקים') + '<span class="title"></span>' + muteBtn() + '</div><div class="end">' + pill(score, 'huge') +
+    '<h2>' + verdict(score) + '</h2><p class="pgv">תרגול אקראי, ' + ctl.mistakes + ' טעויות מתוך ' + ctl.total + ' מילים</p>' + scoreNote +
+    '<button class="btn" id="again">תרגול אקראי חדש</button><button class="btn alt" id="hm">לרשימת הפרקים</button></div>';
+  $('#back').onclick = home; bindMute(); $('#again').onclick = randomPractice; $('#hm').onclick = home;
+}
+
+/* ---------- חידון ושמיעה ושאלות בודדות ---------- */
+function distract(w, pool, key, n) {
+  const seen = new Set([w[key].toLowerCase()]); const out = [];
+  for (const x of shuffle(pool)) { const v = x[key].toLowerCase(); if (!seen.has(v)) { seen.add(v); out.push(x); if (out.length === n) break; } }
+  return out;
+}
+async function queueRun(words, ctl, ask) {
+  const q = shuffle(words); let count = 0;
+  while (q.length && ctl.alive()) {
+    const w = q.shift(); const ok = await ask(w);
+    if (!ctl.alive()) return;
+    if (ok) { count++; ctl.solved = count; prog(count, ctl.total); } else { ctl.mistakes++; q.splice(Math.min(q.length, 2), 0, w); }
+  }
+}
+function optButtons(box, w, opts, key, side, ctl, resolve) {
+  box.innerHTML = '';
+  shuffle([w, ...opts]).forEach(o => {
+    const b = el('<button class="opt ' + side + '" ' + (TEST && o === w ? 'data-ok="1"' : '') + '>' + (key === 'g' ? o.g : o.en) + '</button>'); box.appendChild(b);
+    b.onclick = async () => {
+      if (locked || !ctl.alive()) return; getCtx();
+      if (o === w) { b.classList.add('good'); await success(w); resolve(true); }
+      else { b.classList.add('wrong'); await failure(); resolve(false); }
+    };
+  });
+}
+async function gQuiz(play, words, pool, ctl) {
+  await queueRun(words, ctl, (w) => new Promise(resolve => {
+    play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="big">' + w.en + '</div><div class="opts" id="o"></div>';
+    $('#sp').onclick = () => sayEn(w, true);
+    optButtons($('#o'), w, distract(w, pool, 'g', 3), 'g', 'he', ctl, resolve); sayEn(w);
+  }));
+}
+async function gListen(play, words, pool, ctl) {
+  await queueRun(words, ctl, (w) => new Promise(resolve => {
+    play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="opts" id="o"></div>';
+    $('#sp').onclick = () => sayEn(w, true);
+    optButtons($('#o'), w, distract(w, pool, 'en', 3), 'en', 'en', ctl, resolve); sayEn(w);
+  }));
+}
+
+/* ---------- איות ---------- */
+async function gSpell(play, words, pool, ctl) {
+  await queueRun(words, ctl, (w) => new Promise(resolve => {
+    const groups = w.en.split(' '), letters = groups.join('').toLowerCase().split(''); let fill = [];
+    play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="hint">' + w.g + '</div><div class="slots" id="sl"></div><div class="tiles" id="tl"></div>';
+    $('#sp').onclick = () => sayEn(w, true);
+    const sl = $('#sl'), tl = $('#tl'); let k = 0, slots = [];
+    groups.forEach(g => { const d = el('<div class="grp"></div>'); for (let j = 0; j < g.length; j++) { const s = el('<div class="sl"></div>'); s.dataset.k = k++; d.appendChild(s); slots.push(s); } sl.appendChild(d); });
+    const tiles = shuffle(letters.map((ch, idx) => ({ ch, idx })));
+    const tb = tiles.map(t => { const b = el('<button class="tile">' + t.ch + '</button>'); tl.appendChild(b); return b; });
+    const render = () => { slots.forEach((s, j) => { s.textContent = fill[j] ? tiles[fill[j].t].ch : ''; s.classList.remove('wr'); }); tb.forEach((b, j) => b.disabled = fill.some(f => f.t === j)); };
+    tb.forEach((b, j) => b.onclick = async () => {
+      if (locked || !ctl.alive() || fill.length >= letters.length || b.disabled) return; getCtx();
+      fill.push({ t: j }); render();
+      if (fill.length === letters.length) {
+        const got = fill.map(f => tiles[f.t].ch).join('');
+        if (got === letters.join('')) { slots.forEach(s => s.classList.add('f')); await success(w); resolve(true); }
+        else { slots.forEach(s => s.classList.add('wr')); ctl.mistakes++; await failure(); if (!ctl.alive()) return; fill = []; render(); }
+      }
+    });
+    slots.forEach((s, j) => s.onclick = () => { if (locked || j >= fill.length) return; fill.splice(j, 1); render(); });
+    if (TEST) play.dataset.answer = letters.join('');
+    sayEn(w);
+  }));
+}
+
+/* ---------- מתיחת קו ---------- */
+async function gLine(play, words, pool, ctl) {
+  return new Promise(finish => {
+    const en = shuffle(words), he = shuffle(words);
+    play.innerHTML = '<div class="board" id="bd"><svg class="lines" id="sv"></svg><div class="cols"><div class="col" id="ce"></div><div class="col" id="ch"></div></div></div>';
+    const bd = $('#bd'), sv = $('#sv'), ce = $('#ce'), ch = $('#ch'); const nodes = {}; let matched = 0; const pairs = []; let sel = null, drag = null;
+    en.forEach(w => { const n = el('<div class="node en" data-id="' + w.id + '"><button class="spk sm" aria-label="שמיעה">' + SPK + '</button><span class="t">' + w.en + '</span><i class="dot"></i></div>'); ce.appendChild(n); nodes['e' + w.id] = n; n.querySelector('.spk').onclick = (e) => { e.stopPropagation(); sayEn(w, true); }; n.querySelector('.spk').onpointerdown = (e) => e.stopPropagation(); });
+    he.forEach(w => { const n = el('<div class="node he" data-id="' + w.id + '"><span class="t">' + w.g + '</span><i class="dot"></i></div>'); ch.appendChild(n); nodes['h' + w.id] = n; });
+    const pt = (n) => { const r = n.querySelector('.dot').getBoundingClientRect(), b = bd.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top }; };
+    const line = (a, b, cls) => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'line'); l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', b.x); l.setAttribute('y2', b.y); l.setAttribute('stroke', cls === 'ok' ? '#2E9E6B' : cls === 'bad' ? '#D14175' : '#EF406E'); l.setAttribute('stroke-width', 6); l.setAttribute('stroke-linecap', 'round'); sv.appendChild(l); return l; };
+    const redraw = () => { sv.innerHTML = ''; pairs.forEach(p => line(pt(nodes['e' + p]), pt(nodes['h' + p]), 'ok')); };
+    window.addEventListener('resize', redraw);
+    async function evaluate(a, b) { // a: צד אנגלית, b: צד עברית
+      if (locked || !ctl.alive()) return; getCtx();
+      const w = words.find(x => x.id === a.dataset.id);
+      if (a.dataset.id === b.dataset.id) {
+        pairs.push(a.dataset.id); redraw(); a.classList.add('done'); b.classList.add('done'); a.classList.remove('sel'); sel = null; matched++; prog(matched, ctl.total);
+        await success(w); if (matched === words.length) { window.removeEventListener('resize', redraw); finish(); }
+      } else {
+        const l = line(pt(a), pt(b), 'bad'); a.classList.add('wrong'); b.classList.add('wrong'); ctl.mistakes++; await failure(); if (!ctl.alive()) return;
+        l.remove(); a.classList.remove('wrong', 'sel'); b.classList.remove('wrong'); sel = null;
+      }
+    }
+    const pair = (n1, n2) => n1.classList.contains('en') ? [n1, n2] : [n2, n1];
+    bd.onpointerdown = (e) => {
+      const n = e.target.closest('.node'); if (!n || n.classList.contains('done') || locked) return;
+      drag = { n, x: e.clientX, y: e.clientY, l: null, moved: false }; try { bd.setPointerCapture(e.pointerId); } catch (x) {}
+    };
+    bd.onpointermove = (e) => {
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true;
+      const b = bd.getBoundingClientRect(), s = pt(drag.n); if (drag.l) drag.l.remove(); drag.l = line(s, { x: e.clientX - b.left, y: e.clientY - b.top }, 'drag');
+    };
+    bd.onpointerup = (e) => {
+      if (!drag) return; const d = drag; drag = null; if (d.l) d.l.remove();
+      if (d.moved) { const t = document.elementFromPoint(e.clientX, e.clientY), n2 = t && t.closest('.node'); if (n2 && n2 !== d.n && !n2.classList.contains('done') && n2.classList.contains('en') !== d.n.classList.contains('en')) { const [a, b] = pair(d.n, n2); evaluate(a, b); } return; }
+      // לחיצה בלבד: בוחרים צד אחד ואז צד שני
+      if (sel && sel !== d.n && sel.classList.contains('en') !== d.n.classList.contains('en')) { const s0 = sel; sel.classList.remove('sel'); const [a, b] = pair(s0, d.n); evaluate(a, b); return; }
+      if (sel) sel.classList.remove('sel'); sel = d.n; sel.classList.add('sel');
+    };
+    bd.onpointercancel = () => { if (drag && drag.l) drag.l.remove(); drag = null; };
+  });
+}
+
+/* ---------- פאזל התאמה: גוררים עברית אל האנגלית ---------- */
+async function gDrag(play, words, pool, ctl) {
+  return new Promise(finish => {
+    play.innerHTML = '<div class="rows" id="rw"></div><div class="tray" id="tr"></div>';
+    const rw = $('#rw'), tr = $('#tr'); let matched = 0, sel = null;
+    shuffle(words).forEach(w => { const r = el('<div class="row"><button class="spk sm" aria-label="שמיעה">' + SPK + '</button><span class="e">' + w.en + '</span><div class="slot" data-id="' + w.id + '"></div></div>'); rw.appendChild(r); r.querySelector('.spk').onclick = () => sayEn(w, true); });
+    const chips = {}; shuffle(words).forEach(w => { const c = el('<div class="chip" data-id="' + w.id + '">' + w.g + '</div>'); tr.appendChild(c); chips[w.id] = c; });
+    async function drop(chip, slot) {
+      if (locked || !ctl.alive() || slot.classList.contains('full')) return; getCtx();
+      const w = words.find(x => x.id === chip.dataset.id);
+      if (slot.dataset.id === chip.dataset.id) {
+        slot.textContent = w.g; slot.classList.add('full'); chip.classList.add('used'); chip.classList.remove('sel'); sel = null; matched++; prog(matched, ctl.total);
+        await success(w); if (matched === words.length) finish();
+      } else {
+        slot.classList.add('wrong'); ctl.mistakes++; await failure(); if (!ctl.alive()) return; slot.classList.remove('wrong'); chip.classList.remove('sel'); sel = null;
+      }
+    }
+    let g = null;
+    tr.onpointerdown = (e) => {
+      const c = e.target.closest('.chip'); if (!c || locked) return;
+      g = { c, x: e.clientX, y: e.clientY, moved: false, ghost: null }; try { tr.setPointerCapture(e.pointerId); } catch (x) {}
+    };
+    tr.onpointermove = (e) => {
+      if (!g) return; if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 8) return;
+      if (!g.moved) { g.moved = true; g.ghost = g.c.cloneNode(true); g.ghost.classList.add('ghost'); document.body.appendChild(g.ghost); g.c.style.opacity = .3; }
+      g.ghost.style.left = e.clientX + 'px'; g.ghost.style.top = e.clientY + 'px';
+      document.querySelectorAll('.slot.over').forEach(s => s.classList.remove('over'));
+      const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest('.slot'); if (s && !s.classList.contains('full')) s.classList.add('over');
+    };
+    const endDrag = (e, cancel) => {
+      if (!g) return; const d = g; g = null; document.querySelectorAll('.slot.over').forEach(s => s.classList.remove('over'));
+      if (d.ghost) d.ghost.remove(); d.c.style.opacity = '';
+      if (d.moved) { if (cancel) return; const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest('.slot'); if (s) drop(d.c, s); return; }
+      if (sel) sel.classList.remove('sel'); sel = (sel === d.c) ? null : d.c; if (sel) sel.classList.add('sel');
+    };
+    tr.onpointerup = (e) => endDrag(e, false); tr.onpointercancel = (e) => endDrag(e, true);
+    rw.onclick = (e) => { const s = e.target.closest('.slot'); if (s && sel) drop(sel, s); };
+  });
+}
+
+/* ---------- זיכרון ---------- */
+async function gMemory(play, words, pool, ctl) {
+  return new Promise(finish => {
+    const cards = shuffle(words.flatMap(w => [{ w, t: 'en' }, { w, t: 'he' }]));
+    play.innerHTML = '<div class="mem" id="mm"></div>'; const mm = $('#mm'); let first = null, matched = 0;
+    cards.forEach(c => {
+      const b = el('<button class="card ' + c.t + '" ' + (TEST ? 'data-id="' + c.w.id + '" data-t="' + c.t + '"' : '') + '><span class="in"><span class="b">?</span><span class="f">' + (c.t === 'en' ? c.w.en : c.w.g) + '</span></span></button>'); mm.appendChild(b); c.b = b;
+      b.onclick = async () => {
+        if (locked || !ctl.alive() || b.classList.contains('open') || b.classList.contains('match')) return; getCtx();
+        b.classList.add('open'); if (c.t === 'en') sayEn(c.w, true);
+        if (!first) { first = c; return; }
+        const a = first; first = null;
+        if (a.w === c.w && a.t !== c.t) {
+          a.b.classList.add('match'); c.b.classList.add('match'); matched++; prog(matched, ctl.total); await success(c.w); if (matched === words.length) finish();
+        } else { ctl.mistakes++; await failure(); if (!ctl.alive()) return; a.b.classList.remove('open'); c.b.classList.remove('open'); }
+      };
+    });
+  });
+}
+
+fetch('words.json').then(r => r.json()).then(d => { DATA = d; window.JET = { DATA, stagesOf }; home(); if (Q.get('c')) { chapter(Q.get('c')); } });
+document.addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body>
+</html>
