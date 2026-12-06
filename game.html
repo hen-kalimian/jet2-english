@@ -39,6 +39,7 @@ h1{font-size:24px;color:var(--deep);text-align:center;margin:6px 0 2px}
 .chap .pr{font-size:13px;color:#7a5a68}
 .link{display:block;text-align:center;margin:16px auto 0;color:var(--deep);font-weight:600;text-decoration:underline;font-size:16px}
 .stages{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.ph{margin:10px 0 0;align-self:flex-start;background:#EF406E;color:#fff;border-radius:14px;padding:3px 14px;font-size:15px}
 .stage{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--pink2);border-radius:16px;padding:10px 14px;text-align:right;width:100%}
 .stage:active{background:var(--pink)}
 .stage .sn{width:42px;height:42px;border-radius:50%;background:var(--pink);color:var(--fux);font-weight:700;font-size:20px;display:grid;place-items:center;flex:none}
@@ -221,8 +222,12 @@ const chapterScore = (p, c, n) => { const v = []; for (let i = 0; i < n; i++) { 
 const getR = () => { try { return JSON.parse(localStorage.getItem('jet2.r') || '{}'); } catch (e) { return {}; } };
 const setR = (o) => { try { localStorage.setItem('jet2.r', JSON.stringify(o)); } catch (e) {} };
 const stagesOf = (c) => {
-  const all = c.parts.flatMap(p => p.words), n = all.length, k = Math.max(1, Math.round(n / 7)), base = Math.floor(n / k), extra = n % k, out = []; let at = 0;
-  for (let i = 0; i < k; i++) { const sz = base + (i < extra ? 1 : 0); out.push({ words: all.slice(at, at + sz), type: TYPES[i % TYPES.length] }); at += sz; }
+  // כל חלק בפרק (כמו בספר) מתחלק לשלבים של 5 עד 10 מילים, ושלב לא חוצה חלקים
+  const out = [];
+  c.parts.forEach(pt => {
+    const n = pt.words.length, k = n <= 10 ? 1 : Math.ceil(n / 8), base = Math.floor(n / k), extra = n % k; let at = 0;
+    for (let j = 0; j < k; j++) { const sz = base + (j < extra ? 1 : 0); out.push({ words: pt.words.slice(at, at + sz), type: TYPES[out.length % TYPES.length], part: pt.title }); at += sz; }
+  });
   return out;
 };
 const starsHtml = (n) => '<span class="stars">' + [1, 2, 3].map(i => STAR.replace('<svg', '<svg class="' + (i <= n ? 'on' : '') + '"')).join('') + '</span>';
@@ -258,8 +263,10 @@ function chapter(cid) {
   app.innerHTML = '<div class="top">' + backBtn('חזרה לפרקים') + '<span class="title">פרק ' + c.num + '<small dir="ltr">' + c.name + '</small></span>' + muteBtn() + '</div>' +
     (cs != null ? '<div class="chs">ציון הפרק: ' + pill(cs, 'big') + '</div>' : '') + '<div class="stages" id="s"></div>';
   $('#back').onclick = home; bindMute();
+  let lastPart = null;
   st.forEach((s, i) => {
     const sc = stageBest(p, cid, i);
+    if (s.part !== lastPart) { lastPart = s.part; $('#s').appendChild(el('<h3 class="ph">' + (/^חלק/.test(s.part) ? 'Part ' + s.part.replace(/\D/g, '') + ' · ' : '') + s.part + '</h3>')); }
     const b = el('<button class="stage" data-i="' + i + '"><span class="sn">' + (i + 1) + '</span><span class="st"><b>' + s.type.n + '</b><span>' + s.words.length + ' מילים</span></span>' + (sc != null ? pill(sc) : '<span class="nt">עוד לא שוחק</span>') + '</button>');
     b.onclick = () => { getCtx(); stage(cid, i); }; $('#s').appendChild(b);
   });
