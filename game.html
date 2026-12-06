@@ -417,13 +417,7 @@ async function gQuiz(play, words, pool, ctl) {
     }
   }));
 }
-async function gListen(play, words, pool, ctl) {
-  await queueRun(words, ctl, (w) => new Promise(resolve => {
-    play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="opts" id="o"></div>';
-    $('#sp').onclick = () => sayEn(w, true);
-    optButtons($('#o'), w, distract(w, pool, 'en', 3), 'en', 'en', ctl, resolve); sayEn(w);
-  }));
-}
+async function gListen(play, words, pool, ctl) { return gQuiz(play, words, pool, ctl); } // אותו משחק דו-כיווני: המילה כתובה ומושמעת עם 4 פירושים בעברית, או מילה בעברית עם 4 אפשרויות באנגלית
 
 /* ---------- איות ---------- */
 async function gSpell(play, words, pool, ctl) {
