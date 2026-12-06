@@ -398,7 +398,7 @@ function optButtons(box, w, opts, key, side, ctl, resolve) {
     b.onclick = async () => {
       if (locked || !ctl.alive()) return; getCtx();
       if (o === w) { b.classList.add('good'); await success(w); resolve(true); }
-      else { b.classList.add('wrong'); await failure(); resolve(false); }
+      else { b.classList.add('wrong'); b.disabled = true; ctl.mistakes++; await failure(); } // טעות: נשארים באותה שאלה ויש ניסיון נוסף, בלי לגלות את התשובה
     };
   });
 }
