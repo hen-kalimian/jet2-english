@@ -204,7 +204,7 @@ const sayEn = (w, force) => playUrl(enUrl(w), force);
 function setLock(v) { locked = v; app.classList.toggle('locked', v); }
 async function success(w) {
   setLock(true);
-  await Promise.all([ (async () => { await chime(); await playUrl(heUrl(w)); await sleep(150); await playUrl(enUrl(w)); })(), sleep(LOCK_MS) ]);
+  await Promise.all([ (async () => { await chime(); if (w.hid) { await playUrl(heUrl(w)); await sleep(150); } await playUrl(enUrl(w)); })(), sleep(LOCK_MS) ]);
   setLock(false);
 }
 async function failure() { setLock(true); await Promise.all([ buzz(), sleep(LOCK_MS) ]); setLock(false); }
@@ -217,22 +217,39 @@ const scoreOf = (mistakes, total) => Math.round(100 * total / (total + mistakes)
 // 90 ומעלה ירוק, מתחת ל-60 אדום, ובאמצע מדרג מאדום דרך כתום וצהוב לירוק
 const scoreColor = (s) => s >= 90 ? 'hsl(150,58%,34%)' : s < 60 ? 'hsl(352,72%,48%)' : 'hsl(' + Math.round((s - 60) / 30 * 130 + 8) + ',80%,44%)';
 const pill = (s, cls = '') => s == null ? '' : '<span class="pill ' + cls + '" style="background:' + scoreColor(s) + '">' + s + '</span>';
-const getP = () => { try { return JSON.parse(localStorage.getItem('jet2.s') || '{}'); } catch (e) { return {}; } };
+const getP = () => { try { return JSON.parse(localStorage.getItem('jet2.s2') || '{}'); } catch (e) { return {}; } };
 // שומרים את הציון הטוב ביותר של השלב, כדי שאפשר תמיד לשחק שוב ולתקן
-const setP = (c, i, s) => { const p = getP(); const k = c + '.' + i; p[k] = { best: Math.max((p[k] && p[k].best) || 0, s), last: s }; try { localStorage.setItem('jet2.s', JSON.stringify(p)); } catch (e) {} };
+const setP = (c, i, s) => { const p = getP(); const k = c + '.' + i; p[k] = { best: Math.max((p[k] && p[k].best) || 0, s), last: s }; try { localStorage.setItem('jet2.s2', JSON.stringify(p)); } catch (e) {} };
 const stageBest = (p, c, i) => p[c + '.' + i] ? p[c + '.' + i].best : null;
 const chapterScore = (p, c, n) => { const v = []; for (let i = 0; i < n; i++) { const b = stageBest(p, c, i); if (b != null) v.push(b); } return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
 const getR = () => { try { return JSON.parse(localStorage.getItem('jet2.r') || '{}'); } catch (e) { return {}; } };
 const setR = (o) => { try { localStorage.setItem('jet2.r', JSON.stringify(o)); } catch (e) {} };
 const stagesOf = (c) => {
-  // כל חלק בפרק (כמו בספר) מתחלק לשלבים של 5 עד 10 מילים, ושלב לא חוצה חלקים
-  const out = [];
-  c.parts.forEach(pt => {
-    const n = pt.words.length, k = n <= 10 ? 1 : Math.ceil(n / 8), base = Math.floor(n / k), extra = n % k; let at = 0;
-    for (let j = 0; j < k; j++) { const sz = base + (j < extra ? 1 : 0); out.push({ words: pt.words.slice(at, at + sz), type: TYPES[out.length % TYPES.length], part: pt.title }); at += sz; }
-  });
+  // כל שני חלקים רצופים בספר הם משחק אחד רצוף: כל המילים של שני החלקים ומשפטי המבנה שלהם מעורבבים יחד, ומשחקים שונים מתחלפים בלי הפסקה
+  const out = [], ps = c.parts, ss = c.structs || [], ng = Math.ceil(ps.length / 2); let at = 0;
+  for (let g = 0; g < ng; g++) {
+    const pts = ps.slice(g * 2, g * 2 + 2), sz = Math.floor(ss.length / ng) + (g < ss.length % ng ? 1 : 0);
+    const sents = ss.slice(at, at + sz).map(x => Object.assign({ struct: true }, x)); at += sz;
+    const nums = pts.map(p => (p.title.match(/\d+/) || [''])[0]), isPart = pts.every(p => /^חלק/.test(p.title));
+    const label = isPart ? (pts.length > 1 ? 'Parts ' + nums.join('-') + ' · חלקים ' + nums.join('-') : 'Part ' + nums[0] + ' · חלק ' + nums[0]) : pts.map(p => p.title).join(' · ');
+    out.push({ words: pts.flatMap(p => p.words), sents, label });
+  }
   return out;
 };
+const stageSize = (s) => s.words.length + s.sents.length;
+const PAT = ['quiz', 'memory', 'spell', 'line', 'spell', 'memory', 'drag', 'quiz', 'spell', 'memory'];
+const TYPE_BY_K = Object.fromEntries(TYPES.map(t => [t.k, t]));
+// תכנית המשחק: כמה משחקים רצופים (כ-6 פריטים בכל אחד), מילים ומשפטים מעורבבים; משפטים רק במשחקים שמתאימים להם (לא באיות ולא בזיכרון)
+function planSegs(s) {
+  const W = shuffle(s.words), S = shuffle(s.sents), N = W.length + S.length, k = Math.max(2, Math.ceil(N / 6));
+  const ks = []; for (let i = 0; i < k; i++) ks.push(PAT[i % PAT.length]);
+  const okS = (kk) => kk === 'quiz' || kk === 'line' || kk === 'drag';
+  if (S.length && !ks.some(okS)) ks[ks.length - 1] = 'quiz';
+  const segs = ks.map(kk => ({ type: TYPE_BY_K[kk], items: [] })), sg = segs.filter(x => okS(x.type.k));
+  S.forEach((x, i) => sg[i % sg.length].items.push(x));
+  W.forEach(w => { let m = segs[0]; segs.forEach(x => { if (x.items.length < m.items.length) m = x; }); m.items.push(w); });
+  return segs;
+}
 const starsHtml = (n) => '<span class="stars">' + [1, 2, 3].map(i => STAR.replace('<svg', '<svg class="' + (i <= n ? 'on' : '') + '"')).join('') + '</span>';
 const muteBtn = () => '<button class="iconbtn' + (muted ? ' off' : '') + '" id="mute" aria-label="השתקה"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#FDE1EA"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>';
 const backBtn = (label) => '<button class="iconbtn" id="back" aria-label="' + label + '"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>';
@@ -266,36 +283,46 @@ function chapter(cid) {
   app.innerHTML = '<div class="top">' + backBtn('חזרה לפרקים') + '<span class="title">פרק ' + c.num + '<small dir="ltr">' + c.name + '</small></span>' + muteBtn() + '</div>' +
     (cs != null ? '<div class="chs">ציון הפרק: ' + pill(cs, 'big') + '</div>' : '') + '<div class="stages" id="s"></div>';
   $('#back').onclick = home; bindMute();
-  let lastPart = null;
   st.forEach((s, i) => {
     const sc = stageBest(p, cid, i);
-    if (s.part !== lastPart) { lastPart = s.part; $('#s').appendChild(el('<h3 class="ph">' + (/^חלק/.test(s.part) ? 'Part ' + s.part.replace(/\D/g, '') + ' · ' : '') + s.part + '</h3>')); }
-    const b = el('<button class="stage" data-i="' + i + '"><span class="sn">' + (i + 1) + '</span><span class="st"><b>' + s.type.n + '</b><span>' + s.words.length + ' מילים</span></span>' + (sc != null ? pill(sc) : '<span class="nt">עוד לא שוחק</span>') + '</button>');
+    $('#s').appendChild(el('<h3 class="ph">' + s.label + '</h3>'));
+    const b = el('<button class="stage" data-i="' + i + '"><span class="sn">' + (i + 1) + '</span><span class="st"><b>תרגול מעורב</b><span>' + s.words.length + ' מילים' + (s.sents.length ? ' ו-' + s.sents.length + ' משפטים' : '') + '</span></span>' + (sc != null ? pill(sc) : '<span class="nt">עוד לא שוחק</span>') + '</button>');
     b.onclick = () => { getCtx(); stage(cid, i); }; $('#s').appendChild(b);
   });
 }
 function shell(c, i, s) {
-  app.innerHTML = '<div class="top">' + backBtn('חזרה לשלבים') + '<span class="title">שלב ' + (i + 1) + ' · ' + s.type.n + '<small>פרק ' + c.num + ' · <span dir="ltr">' + c.name + '</span></small></span>' + muteBtn() + '</div>' +
-    '<div class="bar"><i id="pb"></i></div><div class="ins">' + s.type.ins + '</div><div class="play" id="play"></div>';
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לשלבים') + '<span class="title">שלב ' + (i + 1) + ' · תרגול מעורב<small>פרק ' + c.num + ' · <span dir="ltr">' + c.name + '</span></small></span>' + muteBtn() + '</div>' +
+    '<div class="bar"><i id="pb"></i></div><div class="ins"></div><div class="play" id="play"></div>';
+  progBase = 0; progTotal = 0;
   $('#back').onclick = () => chapter(c.id); bindMute();
 }
-const prog = (n, t) => { const b = $('#pb'); if (b) b.style.width = (n / t * 100) + '%'; };
+let progBase = 0, progTotal = 0;
+const prog = (n, t) => { const b = $('#pb'); if (b) b.style.width = Math.min(100, (progBase + n) / (progTotal || t) * 100) + '%'; };
 
 async function stage(cid, i) {
   const my = ++runId; const c = DATA.find(x => x.id === cid), s = stagesOf(c)[i];
-  const pool = c.parts.flatMap(p => p.words);
-  shell(c, i, s); preload(s.words); locked = false; app.classList.remove('locked');
-  const ctl = { alive: () => my === runId, mistakes: 0, total: s.words.length, solved: 0 };
-  const play = $('#play');
-  const fn = { quiz: gQuiz, listen: gListen, line: gLine, drag: gDrag, memory: gMemory, spell: gSpell }[s.type.k];
-  await fn(play, s.words, pool, ctl);
+  const pool = c.parts.flatMap(p => p.words).concat((c.structs || []).map(x => Object.assign({ struct: true }, x)));
+  const all = s.words.concat(s.sents), total = all.length;
+  shell(c, i, s); preload(all); locked = false; app.classList.remove('locked');
+  const ctl = { alive: () => my === runId, mistakes: 0, total, solved: 0 };
+  const play = $('#play'), segs = planSegs(s); progTotal = total;
+  if (TEST) play.dataset.plan = segs.map(x => x.type.k + ':' + x.items.length).join(',');
+  for (const sg of segs) {
+    if (!ctl.alive()) return;
+    const sc = { alive: ctl.alive, mistakes: 0, total: sg.items.length, solved: 0 };
+    const ins = $('.ins'); if (ins) ins.textContent = sg.type.ins; play.innerHTML = ''; play.dataset.seg = sg.type.k;
+    const fn = { quiz: gQuiz, listen: gListen, line: gLine, drag: gDrag, memory: gMemory, spell: gSpell }[sg.type.k];
+    await fn(play, sg.items, pool, sc);
+    if (!ctl.alive()) return;
+    ctl.mistakes += sc.mistakes; progBase += sg.items.length; prog(0, total); await sleep(350);
+  }
   if (!ctl.alive()) return;
-  prog(ctl.total, ctl.total);
+  prog(total, total);
   const score = scoreOf(ctl.mistakes, ctl.total), before = stageBest(getP(), cid, i);
   setP(cid, i, score); await sleep(500); if (!ctl.alive()) return; tone([523, 659, 784, 1047], .13);
   const last = stagesOf(c).length - 1, best = Math.max(score, before || 0);
   app.innerHTML = '<div class="top">' + backBtn('חזרה לשלבים') + '<span class="title"></span>' + muteBtn() + '</div><div class="end">' + pill(score, 'huge') +
-    '<h2>' + verdict(score) + '</h2><p class="pgv">שלב ' + (i + 1) + ' (' + s.type.n + '), ' + ctl.mistakes + ' טעויות</p>' + (best > score ? '<p class="pgv">הציון הטוב ביותר בשלב: ' + pill(best) + '</p>' : '') + scoreNote +
+    '<h2>' + verdict(score) + '</h2><p class="pgv">שלב ' + (i + 1) + ' (' + s.label + '), ' + ctl.mistakes + ' טעויות</p>' + (best > score ? '<p class="pgv">הציון הטוב ביותר בשלב: ' + pill(best) + '</p>' : '') + scoreNote +
     (i < last ? '<button class="btn" id="nx">לשלב הבא</button>' : '') + '<button class="btn alt" id="rp">לשחק שוב ולשפר</button><button class="btn alt" id="ls">לרשימת השלבים</button></div>';
   $('#back').onclick = () => chapter(cid); bindMute();
   if ($('#nx')) $('#nx').onclick = () => stage(cid, i + 1);
@@ -326,7 +353,7 @@ function pickRandom() {
   return shuffle(out);
 }
 async function randomPractice() {
-  const my = ++runId; const words = pickRandom(); preload(words); locked = false; app.classList.remove('locked');
+  const my = ++runId; const words = pickRandom(); progBase = 0; progTotal = 0; preload(words); locked = false; app.classList.remove('locked');
   app.innerHTML = '<div class="top">' + backBtn('חזרה לפרקים') + '<span class="title">תרגול אקראי<small>25 מילים מכל הפרקים</small></span>' + muteBtn() + '</div>' +
     '<div class="bar"><i id="pb"></i></div><div class="ins">כתבו את הפירוש של המילה בעברית</div><div class="play" id="play"></div>';
   $('#back').onclick = home; bindMute();
@@ -366,6 +393,7 @@ const hw = (w) => w.n || w.g; // עברית עם ניקוד להצגה
 const SIM_GROUPS = [['game', 'play', 'play football', 'football', 'basketball', 'sport', 'match'], ['read', 'read a book', 'book', 'write'], ['fly', 'fly a kite', 'kite'], ['big', 'large', 'huge'], ['small', 'little', 'tiny', 'short'], ['nice', 'great', 'cool', 'wonderful', 'beautiful', 'pretty', 'good'], ['house', 'home'], ['begin', 'start'], ['say', 'tell', 'speak', 'talk'], ['fast', 'quick'], ['sleep', 'tired', 'rest', 'bedroom'], ['happy', 'funny', 'smile'], ['bring', 'take', 'carry', 'get'], ['story', 'tale', 'message'], ['near', 'next to', 'by'], ['car', 'truck', 'van'], ['eat', 'food', 'lunch', 'dinner', 'meal'], ['look', 'see', 'watch']];
 const stripH = (s) => norm(s).replace(/^[למהוב]/, '');
 const similar = (a, b) => {
+  if (a.struct || b.struct) return false;
   if (SIM_GROUPS.some(gr => gr.includes(a.en.toLowerCase()) && gr.includes(b.en.toLowerCase()))) return true;
   const ta = a.en.toLowerCase().split(' ').filter(t => t.length > 2 && !['the', 'and', 'for'].includes(t)), tb = b.en.toLowerCase().split(' ');
   if (ta.some(t => tb.includes(t))) return true;
@@ -373,6 +401,7 @@ const similar = (a, b) => {
   return ha.some(x => hb.some(y => x.slice(0, 3) === y.slice(0, 3) && x.length > 3 && y.length > 3));
 };
 function distract(w, pool, key, n) {
+  let same = pool.filter(x => !!x.struct === !!w.struct); if (same.length >= 4) pool = same;
   const seen = new Set([w[key].toLowerCase()]); const out = [], rest = [];
   for (const x of shuffle(pool)) { const v = x[key].toLowerCase(); if (seen.has(v)) continue; seen.add(v); if (similar(w, x)) rest.push(x); else { out.push(x); if (out.length === n) return out; } }
   for (const x of rest) { out.push(x); if (out.length === n) break; }
@@ -406,7 +435,7 @@ let quizDir = Math.random() < .5;
 async function gQuiz(play, words, pool, ctl) {
   // כיוון מתחלף: מילה באנגלית ופירושים בעברית, ובסבב הבא להפך
   await queueRun(words, ctl, (w) => new Promise(resolve => {
-    quizDir = !quizDir; const ins = document.querySelector('.ins'); if (ins) ins.textContent = quizDir ? 'מה פירוש המילה?' : 'איך אומרים את זה באנגלית?';
+    quizDir = !quizDir; const ins = document.querySelector('.ins'); if (ins) ins.textContent = quizDir ? (w.struct ? 'מה פירוש המשפט?' : 'מה פירוש המילה?') : 'איך אומרים את זה באנגלית?';
     if (quizDir) {
       play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="big">' + w.en + '</div><div class="opts" id="o"></div>';
       $('#sp').onclick = () => sayEn(w, true);
