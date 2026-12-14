@@ -143,6 +143,18 @@ h1{font-size:24px;color:var(--deep);text-align:center;margin:6px 0 2px}
 .ans input.good{background:var(--mint);border-color:var(--ok)}
 .ans input.wrong{background:#FDE6EE;border-color:var(--bad);animation:shake .35s}
 .skip{display:block;margin:12px auto 0;background:none;border:0;color:var(--deep);text-decoration:underline;font-size:15px}
+.allbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:8px 0 4px;padding:14px 16px;border-radius:18px;border:0;background:var(--fux);color:#fff;text-align:right}
+.allbtn b{display:block;font-size:20px}.allbtn span.s{display:block;font-size:13px;font-weight:400}
+.allbtn .pill{border:2px solid #fff;flex:none}
+.wstat{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--deep);margin:0 2px}
+.wopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.wopts .opt{min-height:50px;font-size:18px;line-height:1.2}
+.wopts .opt:disabled{opacity:.55}
+.help{display:block;margin:12px auto 0;padding:9px 20px;border-radius:22px;border:2px solid var(--pink2);background:#fff;color:var(--deep);font-size:16px;font-weight:600}
+.rules{text-align:center;font-size:13px;color:#6a4a58;margin:14px 4px 0}
+.hard{margin:18px 0 0;display:flex;flex-direction:column;gap:6px;text-align:right}
+.hard div{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--pink2);border-radius:14px;padding:5px 10px}
+.hard i{font-style:normal;flex:1;direction:ltr;text-align:left;font-weight:700}
 @media (max-width:380px){.big{font-size:30px}.opt{font-size:18px}.node{font-size:16px}}
 </style>
 </head>
@@ -271,7 +283,7 @@ function home() {
   const g = $('#g');
   DATA.forEach(c => {
     const st = stagesOf(c); const done = st.filter((s, i) => stageBest(p, c.id, i) != null).length; const cs = chapterScore(p, c.id, st.length);
-    const b = el('<button class="chap" data-c="' + c.id + '"><span class="n">' + c.num + '</span><span class="en">' + c.name + '</span><span class="he">' + c.note + '</span><span class="pr">' + done + ' מתוך ' + st.length + ' שלבים</span>' + (cs != null ? '<span class="cs">ציון ' + pill(cs) + '</span>' : '') + '</button>');
+    const b = el('<button class="chap" data-c="' + c.id + '"><span class="n">' + c.num + '</span><span class="en">' + c.name + '</span><span class="he">' + c.note + '</span><span class="pr">' + done + ' מתוך ' + st.length + ' שלבים</span>' + (cs != null ? '<span class="cs">ציון ' + pill(cs) + '</span>' : '') + ((getW()[c.id] || {}).best != null ? '<span class="cs">כל המילים ' + pill(getW()[c.id].best) + '</span>' : '') + '</button>');
     b.onclick = () => { getCtx(); chapter(c.id); }; g.appendChild(b);
   });
   $('#rnd').onclick = () => { getCtx(); randomPractice(); };
@@ -281,8 +293,9 @@ function chapter(cid) {
   runId++; A.pause();
   const c = DATA.find(x => x.id === cid), st = stagesOf(c), p = getP(), cs = chapterScore(p, cid, st.length);
   app.innerHTML = '<div class="top">' + backBtn('חזרה לפרקים') + '<span class="title">פרק ' + c.num + '<small dir="ltr">' + c.name + '</small></span>' + muteBtn() + '</div>' +
-    (cs != null ? '<div class="chs">ציון הפרק: ' + pill(cs, 'big') + '</div>' : '') + '<div class="stages" id="s"></div>';
+    (cs != null ? '<div class="chs">ציון הפרק: ' + pill(cs, 'big') + '</div>' : '') + '' + allBtn(c) + '<div class="stages" id="s"></div>';
   $('#back').onclick = home; bindMute();
+  $('#allw').onclick = () => { getCtx(); allWords(cid); };
   st.forEach((s, i) => {
     const sc = stageBest(p, cid, i);
     $('#s').appendChild(el('<h3 class="ph">' + s.label + '</h3>'));
@@ -386,6 +399,96 @@ async function randomPractice() {
     '<h2>' + verdict(score) + '</h2><p class="pgv">תרגול אקראי, ' + ctl.mistakes + ' טעויות מתוך ' + ctl.total + ' מילים</p>' + scoreNote +
     '<button class="btn" id="again">תרגול אקראי חדש</button><button class="btn alt" id="hm">לרשימת הפרקים</button></div>';
   $('#back').onclick = home; bindMute(); $('#again').onclick = randomPractice; $('#hm').onclick = home;
+}
+
+/* ---------- כל המילים של הפרק: כתיבה, ואם לא הצלחנו 10 אפשרויות, ואחר כך 4 ---------- */
+// ניקוד למילה: לבד 1, מתוך 10 אפשרויות 0.6, מתוך 4 אפשרויות 0.3, אחרי טעות גם ב-4 אין נקודות
+const WPTS = [1, .6, .3, 0];
+const getW = () => { try { return JSON.parse(localStorage.getItem('jet2.w') || '{}'); } catch (e) { return {}; } };
+const setW = (cid, o) => { const all = getW(); all[cid] = o; try { localStorage.setItem('jet2.w', JSON.stringify(all)); } catch (e) {} };
+const chapWords = (c) => c.parts.flatMap(p => p.words);
+// אם השתתפו כבר בחלק מהמילים ויצאו, ממשיכים מאותה מילה
+const savedRun = (c) => { const r = (getW()[c.id] || {}).run; if (!r || !r.ids || r.i >= r.ids.length) return null; const ids = new Set(chapWords(c).map(w => w.id)); return r.ids.length === ids.size && r.ids.every(x => ids.has(x)) ? r : null; };
+function allBtn(c) {
+  const d = getW()[c.id] || {}, r = savedRun(c), n = chapWords(c).length;
+  return '<button class="allbtn" id="allw"><span><b>כל המילים בפרק: כותבים את הפירוש</b><span class="s">' + (r && r.i > 0 ? 'ממשיכים ממילה ' + (r.i + 1) + ' מתוך ' + n : n + ' מילים, הציון הגבוה ביותר 100') + '</span></span>' + (d.best != null ? pill(d.best) : '') + '</button>';
+}
+const wrongFor = (w, pool, n) => distract(w, pool.filter(x => x.id !== w.id && !w.a.some(a => norm(a) === norm(x.g))), 'g', n);
+
+async function allWords(cid) {
+  const my = ++runId; const c = DATA.find(x => x.id === cid), words = chapWords(c); locked = false; app.classList.remove('locked'); A.pause();
+  const byId = Object.fromEntries(words.map(w => [w.id, w]));
+  const run = savedRun(c) || { ids: shuffle(words).map(w => w.id), i: 0, lv: [] };
+  const save = () => { const d = getW()[cid] || {}; d.run = run; setW(cid, d); };
+  const total = run.ids.length, alive = () => my === runId;
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לפרק') + '<span class="title">כל המילים<small>פרק ' + c.num + ' · <span dir="ltr">' + c.name + '</span></small></span>' + muteBtn() + '</div>' +
+    '<div class="bar"><i id="pb"></i></div><div class="wstat"><span id="wn"></span><span id="wp"></span></div><div class="ins" id="wi"></div><div class="play" id="play"></div>';
+  $('#back').onclick = () => chapter(cid); bindMute(); progBase = 0; progTotal = 0;
+  const play = $('#play');
+  // הנקודות שנצברו, מתוך 100 של כל הפרק
+  const points = () => Math.round(100 * run.lv.reduce((a, l) => a + WPTS[l], 0) / total);
+  while (run.i < total && alive()) {
+    const w = byId[run.ids[run.i]];
+    $('#wn').textContent = 'מילה ' + (run.i + 1) + ' מתוך ' + total; $('#wp').textContent = 'נקודות: ' + points(); prog(run.i, total);
+    preload(words.filter(x => x.id === w.id || x.id === run.ids[run.i + 1]));
+    const lv = await new Promise(resolve => askWord(play, w, words, resolve, alive));
+    if (!alive()) return;
+    run.lv[run.i] = lv; run.i++; save();
+  }
+  if (!alive()) return;
+  prog(total, total);
+  const score = points(), d = getW()[cid] || {}, best = Math.max(score, d.best || 0);
+  setW(cid, { best, last: score });
+  const cnt = [0, 1, 2, 3].map(l => run.lv.filter(x => x === l).length);
+  const hard = run.ids.filter((id, i) => run.lv[i] > 0).map(id => byId[id]);
+  await sleep(300); if (!alive()) return; tone([523, 659, 784, 1047], .13);
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לפרק') + '<span class="title">פרק ' + c.num + '</span>' + muteBtn() + '</div><div class="end">' + pill(score, 'huge') +
+    '<h2>' + verdict(score) + '</h2><p class="pgv">כתבתם לבד: ' + cnt[0] + ' מילים. מתוך 10: ' + cnt[1] + '. מתוך 4: ' + (cnt[2] + cnt[3]) + '.</p>' +
+    (best > score ? '<p class="pgv">הציון הטוב ביותר בפרק: ' + pill(best) + '</p>' : '') +
+    '<button class="btn" id="rp">לשחק שוב ולשפר</button><button class="btn alt" id="ls">חזרה לפרק</button>' +
+    (hard.length ? '<p class="pgv">המילים שנעזרתם בהן, כדאי לחזור עליהן:</p><div class="hard" id="hd"></div>' : '') + '</div>';
+  $('#back').onclick = () => chapter(cid); bindMute(); $('#rp').onclick = () => { getCtx(); allWords(cid); }; $('#ls').onclick = () => chapter(cid);
+  hard.forEach(w => { const r = el('<div><button class="spk sm" aria-label="שמיעה">' + SPK + '</button><i>' + w.en + '</i><span>' + hw(w) + '</span></div>'); r.querySelector('button').onclick = () => sayEn(w, true); $('#hd').appendChild(r); });
+}
+
+// מילה אחת. מחזירה את רמת העזרה: 0 לבד, 1 מתוך 10, 2 מתוך 4, 3 טעות גם מתוך 4
+function askWord(play, w, words, resolve, alive) {
+  const ins = $('#wi'); ins.textContent = 'כתבו את הפירוש בעברית';
+  play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="big">' + w.en + '</div><div id="area">' +
+    '<form class="ans" id="fm"><input id="in" type="text" dir="rtl" lang="he" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="כתבו כאן בעברית"><button class="btn" id="ok" type="submit">בדיקה</button></form>' +
+    '<button class="help" id="hp" type="button">לא יודעים? הראו לנו 10 אפשרויות</button></div>';
+  $('#sp').onclick = () => sayEn(w, true);
+  const inp = $('#in'), area = $('#area');
+  const win = async (lv) => { await success(w); if (alive()) resolve(lv); };
+  $('#fm').onsubmit = async (e) => {
+    e.preventDefault(); if (locked || !alive() || !inp.value.trim()) return; getCtx(); inp.blur();
+    if (matches(inp.value, w)) { inp.classList.add('good'); inp.disabled = true; $('#ok').disabled = true; win(0); return; }
+    inp.classList.add('wrong'); await failure(); if (alive()) choose(10);
+  };
+  $('#hp').onclick = () => { if (locked || !alive()) return; getCtx(); inp.blur(); choose(10); };
+  let btns = [];
+  function choose(n) {
+    ins.textContent = 'בחרו את הפירוש הנכון';
+    const opts = shuffle([w, ...wrongFor(w, words, n - 1)]);
+    area.innerHTML = '<div class="wopts" id="o"></div>';
+    btns = opts.map(o => {
+      const b = el('<button class="opt" ' + (TEST && o === w ? 'data-ok="1"' : '') + '>' + hw(o) + '</button>'); $('#o').appendChild(b);
+      b.onclick = () => pick(o, b); return { o, b };
+    });
+  }
+  let step = 1;
+  async function pick(o, b) {
+    if (locked || !alive() || b.disabled) return; getCtx();
+    if (o === w) { b.classList.add('good'); btns.forEach(x => x.b.disabled = x.b !== b); win(step); return; }
+    b.classList.add('wrong'); b.disabled = true; await failure(); if (!alive()) return;
+    if (step === 1) { // יורדות 6 אפשרויות ונשארות 4, מהן הנכונה
+      step = 2; const keep = new Set(shuffle(btns.filter(x => x.o !== w && x.o !== o)).slice(0, 3).map(x => x.b));
+      btns = btns.filter(x => { const k = x.o === w || keep.has(x.b); if (!k) x.b.remove(); return k; });
+      ins.textContent = 'נשארו 4, בחרו את הנכון';
+    } else step = 3; // טעות גם מתוך 4: ממשיכים לנסות עד שמוצאים, בלי נקודות למילה
+  }
+  if (TEST) play.dataset.acc = JSON.stringify(w.a);
+  sayEn(w); setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
 }
 
 /* ---------- חידון ושמיעה ושאלות בודדות ---------- */
