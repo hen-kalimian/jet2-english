@@ -197,8 +197,8 @@ function bindMute() { const b = $('#mute'); if (!b) return; b.onclick = () => { 
 function home() {
   runId++; stopAudio(); const ov = document.querySelector('#intro'); if (ov) ov.remove(); const s = getS();
   app.innerHTML = '<div class="top"><span style="width:44px"></span><span class="title"></span>' + muteBtn() + '</div>' +
-    '<h1>ספר יהושע: תרגול למבחן</h1><p class="sub">מבחן ביום חמישי 17.12, פרקים א׳ עד ד׳. בכל שאלה לומדים משהו חדש.</p><div id="ch"></div>' +
-    '<button class="btn deep test" id="all">מבחן מסכם: 20 שאלות מכל הפרקים</button>';
+    '<h1>ספר יהושע: תרגול למבחן</h1><p class="sub">מבחן ביום חמישי 17.12, פרקים א׳ עד ד׳. בכל שאלה לומדים משהו חדש.</p><button class="btn deep test" id="quick">מבחן מהיר: 12 שאלות מכל ארבעת הפרקים, בלי הסברים</button><div id="ch"></div>' +
+    '<button class="btn alt test" id="all">מבחן מסכם עם לימוד: 20 שאלות מכל הפרקים</button>';
   DATA.forEach(c => {
     const d = el('<div class="chap"><span class="n">' + c.letter + '</span><b>פרק ' + c.letter + '׳: ' + c.title + '</b><span class="best">' + (s['c' + c.id] != null ? 'הציון הטוב ביותר: ' + s['c' + c.id] : c.qs.length + ' שאלות') + '</span><div class="acts"><button class="btn" data-a="go">לתרגול</button><button class="btn alt" data-a="sum">סיכום הפרק</button></div></div>');
     d.querySelector('[data-a=go]').onclick = () => run(c.title, c.qs.map(q => ({ ...q, key: 'c' + c.id + 'q' + (c.qs.indexOf(q) + 1) })), 'c' + c.id, c);
@@ -206,6 +206,8 @@ function home() {
     $('#ch').appendChild(d);
   });
   $('#all').onclick = () => { const all = DATA.flatMap(c => c.qs.map((q, i) => ({ ...q, key: 'c' + c.id + 'q' + (i + 1) }))); run('מבחן מסכם', shuffle(all).slice(0, 20), 'all', null); };
+  $('#quick').onclick = quick;
+  if (s.quick != null) $('#quick').textContent += ' (הציון הטוב ביותר: ' + s.quick + ')';
   if (s.all != null) $('#all').textContent += ' (הציון הטוב ביותר: ' + s.all + ')';
   bindMute();
 }
@@ -272,6 +274,38 @@ function run(name, list, saveKey, ch) {
       '<div class="stack"><button class="btn" id="again">לתרגל שוב</button><button class="btn alt" id="hm">חזרה לרשימת הפרקים</button></div>';
     $('#again').onclick = () => run(name, ch ? list : shuffle(DATA.flatMap(c => c.qs.map((q, i) => ({ ...q, key: 'c' + c.id + 'q' + (i + 1) })))).slice(0, 20), saveKey, ch);
     $('#hm').onclick = home;
+  }
+  show();
+}
+
+// מבחן מהיר: 3 שאלות מכל פרק, בלי פתיח ובלי הסבר, מעבר אוטומטי. הסבר רק בסוף על מה שנפספס
+function quick() {
+  const my = ++runId; stopAudio();
+  const list = shuffle(DATA.flatMap(c => shuffle(c.qs.map((q, i) => ({ ...q, key: 'c' + c.id + 'q' + (i + 1), ch: c }))).slice(0, 3)));
+  let idx = 0, right = 0; const missed = [], t0 = Date.now();
+  app.innerHTML = '<div class="top"><button class="iconbtn" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><span class="title">מבחן מהיר</span><span style="width:44px"></span></div><div class="bar"><i id="pb"></i></div><div id="st"></div>';
+  $('#back').onclick = home;
+  function show() {
+    if (my !== runId) return; const q = list[idx]; $('#pb').style.width = Math.round(100 * idx / list.length) + '%';
+    const order = shuffle([0, 1, 2]);
+    $('#st').innerHTML = '<div class="meta"><span>שאלה ' + (idx + 1) + ' מתוך ' + list.length + '</span><span class="tag">פרק ' + q.ch.letter + '׳</span></div>' +
+      '<div class="ctx" style="display:block"><span class="lbl">רקע</span>' + q.c + '</div><div class="qline"><div class="q">' + q.q + '</div></div><div class="opts go" id="o"></div>';
+    let done = false;
+    order.forEach((k, n) => { const b = el('<button class="opt"' + (k === 0 ? ' data-ok="1"' : '') + '><span class="no">' + (n + 1) + '</span><span>' + q.o[k] + '</span></button>'); $('#o').appendChild(b);
+      b.onclick = () => { if (done) return; done = true; const ok = k === 0; document.querySelectorAll('#o .opt').forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('good'); }); if (!ok) b.classList.add('bad');
+        if (ok) right++; else missed.push(q); setTimeout(() => { idx++; if (idx < list.length) show(); else finish(); }, TEST ? 30 : 1100); }; });
+    window.scrollTo(0, 0);
+  }
+  function finish() {
+    if (my !== runId) return; $('#pb').style.width = '100%'; const total = list.length, score = Math.round(100 * right / total); setBest('quick', score);
+    const secs = Math.round((Date.now() - t0) / 1000), tm = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+    const per = DATA.map(c => { const l = list.filter(x => x.ch === c), m = missed.filter(x => x.ch === c).length; return '<li>פרק ' + c.letter + '׳: ' + (l.length - m) + ' מתוך ' + l.length + '</li>'; }).join('');
+    const v = score >= 90 ? 'מצוין! אתה מוכן למבחן' : score >= 70 ? 'יפה מאוד, עוד קצת חזרה ותהיה מושלם' : 'התחלה טובה, כדאי לתרגל את הפרקים ולקרוא את הסיכומים';
+    $('#st').innerHTML = '<div class="end"><div class="score">' + score + '</div><h2>' + v + '</h2><p>' + right + ' תשובות נכונות מתוך ' + total + ', בזמן של ' + tm + ' דקות.</p></div>' +
+      '<div class="box"><b class="h">לפי פרקים</b><ul>' + per + '</ul></div>' +
+      (missed.length ? '<div class="box"><b class="h">כדאי לחזור על:</b><ul>' + missed.map(q => '<li>' + q.q + '<br><small>התשובה: ' + q.o[0] + '. ' + q.w + '</small></li>').join('') + '</ul></div>' : '') +
+      '<div class="stack"><button class="btn" id="again">עוד מבחן מהיר</button><button class="btn alt" id="hm">חזרה לרשימת הפרקים</button></div>';
+    $('#again').onclick = quick; $('#hm').onclick = home;
   }
   show();
 }
