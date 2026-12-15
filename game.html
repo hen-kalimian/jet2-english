@@ -143,6 +143,7 @@ h1{font-size:24px;color:var(--deep);text-align:center;margin:6px 0 2px}
 .ans input.good{background:var(--mint);border-color:var(--ok)}
 .ans input.wrong{background:#FDE6EE;border-color:var(--bad);animation:shake .35s}
 .skip{display:block;margin:12px auto 0;background:none;border:0;color:var(--deep);text-decoration:underline;font-size:15px}
+.awh{font-size:17px;margin:18px 4px 8px;text-align:center}.awg{display:grid;gap:8px;margin-bottom:14px}.allbtn.sm{margin:0}
 .allbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:8px 0 4px;padding:14px 16px;border-radius:18px;border:0;background:var(--fux);color:#fff;text-align:right}
 .allbtn b{display:block;font-size:20px}.allbtn span.s{display:block;font-size:13px;font-weight:400}
 .allbtn .pill{border:2px solid #fff;flex:none}
@@ -276,6 +277,7 @@ function home() {
   app.innerHTML = '<div class="top"><span style="width:44px"></span><span class="title"></span>' + muteBtn() + '</div>' +
     '<img class="logo" src="logo.png" alt="לדבר עם ילדים, חן קלימיאן קלינאית תקשורת">' +
     '<h1>אוצר מילים Jet 2</h1><p class="sub">בחרו פרק לתרגול</p><div class="grid" id="g"></div>' +
+    '<h2 class="awh">משחק כל המילים: רואים ושומעים מילה וכותבים את הפירוש בעברית</h2><div class="awg" id="awg"></div>' +
     '<button class="btn rnd" id="rnd">תרגול אקראי של 25 מילים מכל הפרקים</button>' +
     (r.last ? '<p class="lastr">הציון בתרגול האקראי האחרון: ' + pill(r.last.score) + '</p>' : '') +
     '<p class="legend">הציון נקבע לפי מספר הניסיונות: <b class="lg">ירוק</b> מ-90 ומעלה, <b class="lr">אדום</b> מתחת ל-60. אפשר תמיד לשחק שוב ולשפר.</p>' +
@@ -286,6 +288,7 @@ function home() {
     const b = el('<button class="chap" data-c="' + c.id + '"><span class="n">' + c.num + '</span><span class="en">' + c.name + '</span><span class="he">' + c.note + '</span><span class="pr">' + done + ' מתוך ' + st.length + ' שלבים</span>' + (cs != null ? '<span class="cs">ציון ' + pill(cs) + '</span>' : '') + ((getW()[c.id] || {}).best != null ? '<span class="cs">כל המילים ' + pill(getW()[c.id].best) + '</span>' : '') + '</button>');
     b.onclick = () => { getCtx(); chapter(c.id); }; g.appendChild(b);
   });
+  DATA.forEach(c => { const w = getW()[c.id] || {}; const b = el('<button class="allbtn sm"><span><b>פרק ' + c.num + ' · <span dir="ltr">' + c.name + '</span></b><span class="s">' + (w.run && w.run.i > 0 ? 'ממשיכים ממילה ' + (w.run.i + 1) : 'כותבים את הפירוש בעברית') + '</span></span>' + (w.best != null ? pill(w.best) : '') + '</button>'); b.onclick = () => { getCtx(); allWords(c.id); }; $('#awg').appendChild(b); });
   $('#rnd').onclick = () => { getCtx(); randomPractice(); };
   bindMute();
 }
@@ -693,7 +696,7 @@ async function gMemory(play, words, pool, ctl) {
   });
 }
 
-fetch('words.json').then(r => r.json()).then(d => { DATA = d; window.JET = { DATA, stagesOf }; home(); if (Q.get('c')) { chapter(Q.get('c')); } });
+fetch('words.json').then(r => r.json()).then(d => { DATA = d; window.JET = { DATA, stagesOf }; home(); if (Q.get('allw')) { allWords(Q.get('allw')); } else if (Q.get('c')) { chapter(Q.get('c')); } });
 document.addEventListener('contextmenu', e => e.preventDefault());
 </script>
 </body>
