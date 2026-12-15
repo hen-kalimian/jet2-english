@@ -67,6 +67,18 @@ h1{font-size:26px;color:var(--deep);text-align:center;margin:10px 0 2px}
 .box b.h{display:block;color:var(--deep);margin-bottom:4px}
 .box ul{margin:0;padding:0 18px 0 0}.box li{margin-bottom:6px}
 .stack{display:grid;gap:10px;margin-top:10px}
+#intro{position:fixed;inset:0;z-index:50;background:linear-gradient(#FFF8FA,#FDE1EA);display:flex;flex-direction:column;padding:10px 14px calc(16px + env(safe-area-inset-bottom));max-width:100vw;animation:fi .4s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+#intro .in{width:100%;max-width:620px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}
+#intro .imgw{flex:1;min-height:0;display:grid;place-items:center;padding:6px 0}
+#intro .imgw img{max-width:100%;max-height:100%;border-radius:24px;background:#fff;border:3px solid var(--pink2);object-fit:contain}
+#intro .txt{background:#fff;border:2px solid var(--pink2);border-radius:18px;padding:12px 14px;font-size:18px;line-height:1.6;max-height:36vh;overflow:auto;margin-top:6px}
+#intro .txt .lbl{display:block;font-weight:700;color:var(--deep);font-size:13px;margin-bottom:2px}
+#intro .skip{border:0;background:none;color:var(--deep);font-weight:700;font-size:15px;text-decoration:underline;padding:8px}
+.thumb{display:block;max-height:150px;max-width:100%;margin:0 auto 10px;border-radius:16px;border:2px solid var(--pink2);background:#fff}
+details.ctx summary{font-weight:700;color:var(--deep);font-size:14px;cursor:pointer}
+details.ctx p{margin:6px 0 2px}
+.relink{display:block;margin:0 auto 6px;border:0;background:none;color:var(--deep);font-weight:700;font-size:15px;text-decoration:underline;padding:6px}
 @media(max-width:380px){.qline .q{font-size:17px}.opt{font-size:16px}}
 </style>
 </head>
@@ -182,7 +194,7 @@ function say(file, text, done) {
 function bindMute() { const b = $('#mute'); if (!b) return; b.onclick = () => { muted = !muted; try { localStorage.setItem('josh.mute', muted ? '1' : '0'); } catch (e) {} b.classList.toggle('off', muted); if (muted) stopAudio(); }; }
 
 function home() {
-  runId++; stopAudio(); const s = getS();
+  runId++; stopAudio(); const ov = document.querySelector('#intro'); if (ov) ov.remove(); const s = getS();
   app.innerHTML = '<div class="top"><span style="width:44px"></span><span class="title"></span>' + muteBtn() + '</div>' +
     '<h1>ספר יהושע: תרגול למבחן</h1><p class="sub">מבחן ביום חמישי 17.12, פרקים א׳ עד ד׳. בכל שאלה לומדים משהו חדש.</p><div id="ch"></div>' +
     '<button class="btn deep test" id="all">מבחן מסכם: 20 שאלות מכל הפרקים</button>';
@@ -212,17 +224,28 @@ function run(name, list, saveKey, ch) {
   app.innerHTML = '<div class="top"><button class="iconbtn" id="back" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><span class="title">' + name + '</span>' + muteBtn() + '</div><div class="bar"><i id="pb"></i></div><div id="st"></div>';
   $('#back').onclick = home; bindMute();
   // כל שאלה מוצגת בתוך לחיצה (התחלה או "המשך"), כדי שהקול יתחיל גם באייפון
+  // פתיח במסך מלא עם איור, ואחריו עוברים לשאלה
   function show() {
     const q = queue[idx]; const retry = !!q.retry; $('#pb').style.width = Math.min(100, Math.round(100 * idx / queue.length)) + '%';
+    const old = $('#intro'); if (old) old.remove();
+    const ov = el('<div id="intro"><div class="in"><div class="top"><button class="skip" id="sk">דילוג לשאלה</button><span class="title">שאלה ' + (idx + 1) + ' מתוך ' + queue.length + '</span>' + muteBtn() + '</div><div class="imgw"><img alt="" src="img/' + q.key + '.jpg" onerror="this.style.display=\'none\'"></div><div class="txt"><span class="lbl">רקע</span>' + q.c + '</div></div></div>');
+    document.body.appendChild(ov); bindMute(); let moved = false;
+    const toQ = () => { if (moved || my !== runId) return; moved = true; ov.remove(); question(q, retry); };
+    $('#sk').onclick = () => { stopAudio(); toQ(); };
+    say(q.key + 'i', q.c, toQ);
+  }
+  function question(q, retry) {
     const order = shuffle([0, 1, 2]); let open = false;
     $('#st').innerHTML = '<div class="meta"><span>שאלה ' + (idx + 1) + ' מתוך ' + queue.length + '</span>' + (retry ? '<span class="tag">שאלה לחזרה</span>' : '') + '</div>' +
-      '<div class="ctx"><span class="lbl">רקע</span>' + q.c + '</div><div class="qline"><button class="iconbtn" id="rp" aria-label="להשמיע שוב">' + SPK + '</button><div class="q">' + q.q + '</div></div>' +
-      '<div class="status" id="status">מקשיבים לשאלה, אפשר לבחור בסוף ההקראה</div><div class="opts" id="o"></div><div id="fb"></div>';
+      '<img class="thumb" alt="" src="img/' + q.key + '.jpg" onerror="this.style.display=\'none\'">' +
+      '<div class="qline"><button class="iconbtn" id="rp" aria-label="להשמיע שוב">' + SPK + '</button><div class="q">' + q.q + '</div></div>' +
+      '<div class="status" id="status">מקשיבים לשאלה, אפשר לבחור בסוף ההקראה</div><div class="opts" id="o"></div><div id="fb"></div>' +
+      '<details class="ctx"><summary>לקרוא שוב את הרקע</summary><p>' + q.c + '</p></details>';
     const o = $('#o');
     const btns = order.map((k, n) => { const b = el('<button class="opt" disabled' + (k === 0 ? ' data-ok="1"' : '') + '><span class="no">' + (n + 1) + '</span><span>' + q.o[k] + '</span></button>'); o.appendChild(b); b.onclick = () => pick(k, b); return b; });
     const unlock = () => { if (my !== runId || open) return; open = true; $('#status').textContent = 'עכשיו אפשר לבחור תשובה'; o.classList.add('go'); btns.forEach(b => b.disabled = false); };
-    $('#rp').onclick = () => { if (!open) return; say(q.key + 'a', q.c + ' ' + q.q, null); };
-    say(q.key + 'a', q.c + ' ' + q.q, unlock);
+    $('#rp').onclick = () => { if (!open) return; say(q.key + 'q', q.q, null); };
+    say(q.key + 'q', q.q, unlock);
     let done = false;
     function pick(k, b) {
       if (!open || done) return; done = true; const ok = k === 0;
