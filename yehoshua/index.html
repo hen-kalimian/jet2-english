@@ -168,7 +168,8 @@ const DATA = [
 {"c":"יהושע הציב בגלגל את האבנים שנלקחו מהירדן, ואמר: 'למען דעת כל עמי הארץ את יד ה' כי חזקה היא'. הוא גם השווה: 'כאשר עשה ה' אלוקיכם לים סוף אשר הוביש מפנינו עד עברנו'.","q":"במה דומה חציית הירדן לקריעת ים סוף?","o":["בשני המקרים המים נעצרו והעם עבר ביבשה, ואלוקים עשה נס","בשני המקרים העם נלחם בצבא האויב","בשני המקרים עברו בלילה"],"w":"בשני המקרים המים נעצרו והעם עבר ביבשה. ההבדל: בים סוף משה היה המנהיג, ובירדן יהושע. כך העם למד שאלוקים עם יהושע כמו עם משה."},
 {"c":"יהושע סיכם את מטרת האבנים: 'למען דעת כל עמי הארץ את יד ה' כי חזקה היא, למען יראתם את ה' אלוקיכם כל הימים'.","q":"מי עוד אמור ללמוד מהנס, חוץ מבני ישראל?","o":["כל עמי הארץ, שיראו שיד ה' חזקה","רק הכהנים","רק יהושע"],"w":"הנס היה גם מסר לעמים: רואים כמה אלוקים חזק. ולישראל: ליראת שמיים כל הימים. אפשר לסכם את הפרק בשלוש מילים: זיכרון, הכרת תודה ויראת שמיים."}
 ]}
-];
+]
+;
 const $ = (s) => document.querySelector(s), app = $('#app');
 const TEST = new URLSearchParams(location.search).has('test');
 const el = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
@@ -243,9 +244,12 @@ function run(name, list, saveKey, ch) {
       '<details class="ctx"><summary>לקרוא שוב את הרקע</summary><p>' + q.c + '</p></details>';
     const o = $('#o');
     const btns = order.map((k, n) => { const b = el('<button class="opt" disabled' + (k === 0 ? ' data-ok="1"' : '') + '><span class="no">' + (n + 1) + '</span><span>' + q.o[k] + '</span></button>'); o.appendChild(b); b.onclick = () => pick(k, b); return b; });
+    const MIN_MS = (TEST && !window.REALAUDIO) ? 0 : 5000, t0 = Date.now(); let audioDone = false, mt = null;
     const unlock = () => { if (my !== runId || open) return; open = true; $('#status').textContent = 'עכשיו אפשר לבחור תשובה'; o.classList.add('go'); btns.forEach(b => b.disabled = false); };
+    const tryOpen = () => { if (my !== runId || open) return; const left = MIN_MS - (Date.now() - t0); if (!audioDone) return; if (left > 0) { $('#status').textContent = 'קוראים שוב את השאלה ואז בוחרים'; clearTimeout(mt); mt = setTimeout(tryOpen, left); } else unlock(); };
+    if (MIN_MS) mt = setTimeout(tryOpen, MIN_MS);
     $('#rp').onclick = () => { if (!open) return; say(q.key + 'q', q.q, null); };
-    say(q.key + 'q', q.q, unlock);
+    say(q.key + 'q', q.q, () => { audioDone = true; tryOpen(); });
     let done = false;
     function pick(k, b) {
       if (!open || done) return; done = true; const ok = k === 0;
