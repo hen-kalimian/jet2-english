@@ -156,7 +156,40 @@ h1{font-size:24px;color:var(--deep);text-align:center;margin:6px 0 2px}
 .hard{margin:18px 0 0;display:flex;flex-direction:column;gap:6px;text-align:right}
 .hard div{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--pink2);border-radius:14px;padding:5px 10px}
 .hard i{font-style:normal;flex:1;direction:ltr;text-align:left;font-weight:700}
-@media (max-width:380px){.big{font-size:30px}.opt{font-size:18px}.node{font-size:16px}}
+.race{position:relative;direction:ltr;overflow:hidden;border-radius:22px;border:3px solid var(--pink2);height:min(560px,calc(100vh - 215px));height:min(560px,calc(100dvh - 215px));min-height:360px;background:linear-gradient(#BFE6F8 0%,#EAF6FC 26%,#CDEBD9 26%,#D6F1E5 100%);touch-action:none}
+.race .road{position:absolute;left:0;right:0;top:26%;bottom:0;background:#CFC3CB;clip-path:polygon(38% 0,62% 0,104% 100%,-4% 100%)}
+.race .dash{position:absolute;top:26%;bottom:0;left:0;right:0;pointer-events:none;background:repeating-linear-gradient(#fff 0 34px,transparent 34px 80px);animation:rdash .7s linear infinite}
+.race .dash.d1{clip-path:polygon(45.8% 0,46.4% 0,33.9% 100%,31.9% 100%)}
+.race .dash.d2{clip-path:polygon(53.6% 0,54.2% 0,68.1% 100%,66.1% 100%)}
+@keyframes rdash{to{background-position:0 80px}}
+.race img{position:absolute;pointer-events:none}
+.race .sun{width:74px;right:4%;top:11%}
+.race .cl{width:96px;top:12%;animation:rcl 14s ease-in-out infinite alternate}
+.race .cl.c1{left:5%}.race .cl.c2{left:56%;top:16%;width:76px;animation-delay:-6s}
+@keyframes rcl{to{transform:translateX(28px)}}
+.race .tr{width:84px;top:22%}.race .tr.t1{left:4%}.race .tr.t2{right:5%}
+.race .car{width:25%;max-width:132px;bottom:8px;left:50%;transform:translateX(-50%);transition:left .18s ease-out;z-index:3}
+.rhud{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--fux);border-radius:30px;padding:5px 6px 5px 16px;max-width:96%;width:max-content}
+.rhud b{direction:rtl;font-size:16px;color:var(--deep);unicode-bidi:plaintext}
+.rtime{position:absolute;z-index:4;left:14px;right:14px;bottom:auto;top:64px;height:9px;border-radius:6px;background:rgba(255,255,255,.75);overflow:hidden}
+.rtime i{display:block;height:100%;width:100%;background:var(--fux);border-radius:6px}
+#rsigns{position:absolute;inset:0;pointer-events:none;z-index:2}
+.sign{position:absolute;left:0;top:0;width:31%;max-width:165px;min-height:62px;display:grid;place-items:center;text-align:center;background:#fff;border:3px solid var(--pink2);border-radius:20px;padding:6px 4px;font-size:20px;line-height:1.15;font-weight:700;color:var(--ink);box-shadow:0 5px 12px rgba(74,44,58,.18);opacity:0;overflow-wrap:anywhere}
+.sign.good{background:var(--mint);border-color:var(--ok)}
+.sign.bad{background:#FDE6EE;border-color:var(--bad)}
+.rover{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(255,248,250,.72);padding:14px}
+.rover.on{display:flex}
+.rcard{direction:rtl;background:#fff;border:2px solid var(--pink2);border-radius:22px;padding:14px 16px 18px;text-align:center;max-width:380px}
+.rcard h3{margin:0 0 6px;font-size:27px;color:var(--fux)}
+.rcard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:17px}
+.rcard p{margin:8px 0;font-size:17px}
+.rright{background:var(--mint);border:2px solid var(--ok);border-radius:16px;padding:10px;font-size:26px;font-weight:700}
+.rcard .btn{min-width:180px}.rcard .btn:disabled{opacity:.5}
+.rbtns{display:flex;justify-content:center;gap:40px;direction:ltr;margin-top:8px}
+.rbtns button{width:96px;height:58px;border-radius:30px;border:2px solid var(--fux);background:var(--pink);display:grid;place-items:center;touch-action:manipulation}
+.rbtns button:active{background:var(--pink2)}
+.rbtns svg{width:30px;height:30px;fill:var(--fux)}
+@media (max-width:380px){.sign{font-size:17px}.big{font-size:30px}.opt{font-size:18px}.node{font-size:16px}}
 </style>
 </head>
 <body>
@@ -172,7 +205,7 @@ const TYPES = [
   {k:'drag',  n:'פאזל התאמה',   ins:'גררו כל מילה בעברית אל המילה באנגלית'},
   {k:'listen',n:'הקשבה',        ins:'איזו מילה שמעתם?'},
   {k:'memory',n:'זיכרון',       ins:'מצאו זוגות: מילה באנגלית והתרגום שלה'},
-  {k:'spell', n:'איות',         ins:'הרכיבו את המילה ששמעתם'}
+  {k:'race',  n:'מרוץ מילים',   ins:'שמעו את המילה ותפסו אותה עם המכונית'}
 ];
 const $ = (s, r = document) => r.querySelector(s);
 const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
@@ -250,9 +283,9 @@ const stagesOf = (c) => {
   return out;
 };
 const stageSize = (s) => s.words.length + s.sents.length;
-const PAT = ['quiz', 'memory', 'spell', 'line', 'spell', 'memory', 'drag', 'quiz', 'spell', 'memory'];
+const PAT = ['quiz', 'memory', 'race', 'line', 'race', 'memory', 'drag', 'quiz', 'race', 'memory'];
 const TYPE_BY_K = Object.fromEntries(TYPES.map(t => [t.k, t]));
-// תכנית המשחק: כמה משחקים רצופים (כ-6 פריטים בכל אחד), מילים ומשפטים מעורבבים; משפטים רק במשחקים שמתאימים להם (לא באיות ולא בזיכרון)
+// תכנית המשחק: כמה משחקים רצופים (כ-6 פריטים בכל אחד), מילים ומשפטים מעורבבים; משפטים רק במשחקים שמתאימים להם (לא במרוץ ולא בזיכרון)
 function planSegs(s) {
   const W = shuffle(s.words), S = shuffle(s.sents), N = W.length + S.length, k = Math.max(2, Math.ceil(N / 6));
   const ks = []; for (let i = 0; i < k; i++) ks.push(PAT[i % PAT.length]);
@@ -306,6 +339,20 @@ function chapter(cid) {
     b.onclick = () => { getCtx(); stage(cid, i); }; $('#s').appendChild(b);
   });
 }
+async function raceOnly(cid) {
+  const my = ++runId; const c = DATA.find(x => x.id === cid) || DATA[0], all = chapWords(c);
+  const words = shuffle(all).slice(0, 8); locked = false; app.classList.remove('locked');
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לפרק') + '<span class="title">מרוץ מילים<small>פרק ' + c.num + ' · <span dir="ltr">' + c.name + '</span></small></span>' + muteBtn() + '</div>' +
+    '<div class="bar"><i id="pb"></i></div><div class="play" id="play"></div>';
+  progBase = 0; progTotal = 0; $('#back').onclick = () => chapter(c.id); bindMute();
+  const ctl = { alive: () => my === runId, mistakes: 0, total: words.length };
+  await gRace($('#play'), words, all, ctl);
+  if (!ctl.alive()) return;
+  tone([523, 659, 784, 1047], .13);
+  app.innerHTML = '<div class="top">' + backBtn('חזרה לפרק') + '<span class="title"></span>' + muteBtn() + '</div><div class="end">' + pill(scoreOf(ctl.mistakes, ctl.total), 'huge') +
+    '<h2>' + verdict(scoreOf(ctl.mistakes, ctl.total)) + '</h2><button class="btn" id="rp">עוד מרוץ</button><button class="btn alt" id="ls">חזרה לפרק</button></div>';
+  $('#back').onclick = () => chapter(c.id); bindMute(); $('#rp').onclick = () => raceOnly(c.id); $('#ls').onclick = () => chapter(c.id);
+}
 function shell(c, i, s) {
   app.innerHTML = '<div class="top">' + backBtn('חזרה לשלבים') + '<span class="title">שלב ' + (i + 1) + ' · תרגול מעורב<small>פרק ' + c.num + ' · <span dir="ltr">' + c.name + '</span></small></span>' + muteBtn() + '</div>' +
     '<div class="bar"><i id="pb"></i></div><div class="ins"></div><div class="play" id="play"></div>';
@@ -327,7 +374,7 @@ async function stage(cid, i) {
     if (!ctl.alive()) return;
     const sc = { alive: ctl.alive, mistakes: 0, total: sg.items.length, solved: 0 };
     const ins = $('.ins'); if (ins) ins.textContent = sg.type.ins; play.innerHTML = ''; play.dataset.seg = sg.type.k;
-    const fn = { quiz: gQuiz, listen: gListen, line: gLine, drag: gDrag, memory: gMemory, spell: gSpell }[sg.type.k];
+    const fn = { quiz: gQuiz, listen: gListen, line: gLine, drag: gDrag, memory: gMemory, race: gRace }[sg.type.k];
     await fn(play, sg.items, pool, sc);
     if (!ctl.alive()) return;
     ctl.mistakes += sc.mistakes; progBase += sg.items.length; prog(0, total); await sleep(350);
@@ -565,31 +612,106 @@ async function gQuiz(play, words, pool, ctl) {
 }
 async function gListen(play, words, pool, ctl) { return gQuiz(play, words, pool, ctl); } // אותו משחק דו-כיווני: המילה כתובה ומושמעת עם 4 פירושים בעברית, או מילה בעברית עם 4 אפשרויות באנגלית
 
-/* ---------- איות ---------- */
-async function gSpell(play, words, pool, ctl) {
-  await queueRun(words, ctl, (w) => new Promise(resolve => {
-    const groups = w.en.split(' '), letters = groups.join('').toLowerCase().split(''); let fill = [];
-    play.innerHTML = '<div class="bigrow"><button class="spk lg" id="sp" aria-label="שמיעה">' + SPK + '</button></div><div class="hint">' + hw(w) + '</div><div class="slots" id="sl"></div><div class="tiles" id="tl"></div>';
-    $('#sp').onclick = () => sayEn(w, true);
-    const sl = $('#sl'), tl = $('#tl'); let k = 0, slots = [];
-    groups.forEach(g => { const d = el('<div class="grp"></div>'); for (let j = 0; j < g.length; j++) { const s = el('<div class="sl"></div>'); s.dataset.k = k++; d.appendChild(s); slots.push(s); } sl.appendChild(d); });
-    const tiles = shuffle(letters.map((ch, idx) => ({ ch, idx })));
-    const tb = tiles.map(t => { const b = el('<button class="tile">' + t.ch + '</button>'); tl.appendChild(b); return b; });
-    fill = letters.map(() => null); // כל משבצת מחזיקה אות או ריקה, והאותיות נכנסות למשבצת הריקה הראשונה משמאל לימין
-    const render = () => { slots.forEach((s, j) => { s.textContent = fill[j] ? tiles[fill[j].t].ch : ''; s.classList.remove('wr'); }); tb.forEach((b, j) => b.disabled = fill.some(f => f && f.t === j)); };
-    tb.forEach((b, j) => b.onclick = async () => {
-      if (locked || !ctl.alive() || b.disabled) return; const at = fill.findIndex(f => !f); if (at < 0) return; getCtx();
-      fill[at] = { t: j }; render();
-      if (fill.every(f => f)) {
-        const got = fill.map(f => tiles[f.t].ch).join('');
-        if (got === letters.join('')) { slots.forEach(s => s.classList.add('f')); await success(w); resolve(true); }
-        else { slots.forEach(s => s.classList.add('wr')); ctl.mistakes++; await failure(); if (!ctl.alive()) return; } // המילה נשארת על המסך, לוחצים על אות כדי להחזיר אותה ולהחליף
+/* ---------- מרוץ מילים: שומעים מילה ותופסים עם המכונית את הפירוש. תפיסה של מילה אחרת פוסלת ---------- */
+const RACE_MS = 10000;
+async function gRace(play, words, pool, ctl) {
+  return new Promise(finish => {
+    play.innerHTML = '<div class="race" id="rc"><i class="road"></i><i class="dash d1"></i><i class="dash d2"></i>' +
+      '<img class="sun" src="race-art/sun.png" alt=""><img class="cl c1" src="race-art/cloud.png" alt=""><img class="cl c2" src="race-art/cloud.png" alt=""><img class="tr t1" src="race-art/tree-green.png" alt=""><img class="tr t2" src="race-art/tree-green.png" alt="">' +
+      '<div class="rhud"><button class="spk" id="rsp" aria-label="לשמוע שוב">' + SPK + '</button><b id="rsay"></b></div><div class="rtime"><i id="rt"></i></div>' +
+      '<div id="rsigns"></div><img class="car" id="car" src="race-art/car-7fcfd9.png" alt="">' +
+      '<div class="rover" id="rov"></div></div>' +
+      '<div class="rbtns"><button id="rl" aria-label="שמאלה"><svg viewBox="0 0 24 24"><path d="M16 4L5 12l11 8z"/></svg></button><button id="rr" aria-label="ימינה"><svg viewBox="0 0 24 24"><path d="M8 4l11 8-11 8z"/></svg></button></div>';
+    const rc = $('#rc'), car = $('#car'), box = $('#rsigns'), ov = $('#rov'), bar = $('#rt'), say = $('#rsay');
+    const wordsOnly = pool.filter(x => !x.struct);
+    let q = [], solved = 0, lane = 1, state = 'intro', w = null, toHe = true, n = 0;
+    let t = 0, last = 0, nextWave = 0, waveNo = 0, targetAt = [], waves = [], nextSay = 0, deck = [], lastLane = -1;
+    const XS = [1 / 6, .5, 5 / 6];
+    const txt = (o) => toHe ? hw(o) : o.en;
+    const speak = () => playUrl(toHe ? enUrl(w) : heUrl(w));
+    function steer(l) { if (state !== 'run') return; lane = Math.max(0, Math.min(2, l)); car.style.left = XS[lane] * 100 + '%'; if (TEST) rc.dataset.lane = lane; }
+    function clearSigns() { waves = []; box.innerHTML = ''; }
+    function newWord() {
+      clearSigns(); w = q[0]; toHe = n % 3 !== 2; n++;          // שתי מילים באנגלית, והשלישית בעברית ותופסים את האנגלית
+      const ok = (x) => x.id !== w.id && x.en.toLowerCase() !== w.en.toLowerCase() && !similar(w, x) && !w.a.some(a => norm(a) === norm(x.g)) && !(x.a || []).some(a => norm(a) === norm(w.g));
+      deck = distract(w, wordsOnly.filter(ok), toHe ? 'g' : 'en', 8);
+      t = 0; nextWave = 700; waveNo = 0; nextSay = 3300; state = 'run';
+      targetAt = [Math.random() < .5 ? 0 : 1, 2];                 // המילה הנכונה מופיעה פעם אחת, ואם פספסו אותה היא באה עוד פעם אחת לפני סוף הזמן
+      say.textContent = muted ? (toHe ? w.en : hw(w)) : (toHe ? 'תפסו את הפירוש בעברית' : 'תפסו את המילה באנגלית');
+      if (TEST) { rc.dataset.id = w.id; rc.dataset.dir = toHe ? 'he' : 'en'; }
+      speak();
+    }
+    function spawn() {
+      const lanes = shuffle([0, 1, 2]).slice(0, 2);                // תמיד נשאר נתיב פנוי, כדי שאפשר לברוח ממילה לא נכונה
+      const items = targetAt.includes(waveNo) ? [w, deck.shift()] : [deck.shift(), deck.shift()];
+      const wave = { p: 0, hit: false, signs: [] };
+      items.forEach((o, i) => {
+        if (!o) return;
+        const e = el('<div class="sign"' + (TEST ? ' data-ok="' + (o === w ? 1 : 0) + '"' : '') + '><span dir="' + (toHe ? 'rtl' : 'ltr') + '"></span></div>');
+        e.firstChild.textContent = txt(o); box.appendChild(e); wave.signs.push({ o, lane: lanes[i], e });
+      });
+      waves.push(wave); waveNo++;
+    }
+    function place(wave) {
+      const H = rc.clientHeight, W = rc.clientWidth, p = wave.p, k = p * (.55 + .45 * p);
+      wave.signs.forEach(s => {
+        const x = (.5 + (XS[s.lane] - .5) * (.62 + .38 * k)) * W, y = H * (.30 + .46 * k), sc = .62 + .38 * k;
+        s.e.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(' + sc + ')';
+        s.e.style.opacity = p > 1.06 ? Math.max(0, 1 - (p - 1.06) * 6) : Math.min(1, p * 8);
+      });
+    }
+    async function caught(s) {
+      if (s.o === w) {
+        state = 'good'; s.e.classList.add('good'); solved++; q.shift(); prog(solved, ctl.total); A.pause();
+        await success(w);
+        if (!ctl.alive()) return;
+        if (!q.length) { state = 'done'; finish(); } else newWord();
+      } else {
+        state = 'out'; ctl.mistakes++; s.e.classList.add('bad'); A.pause(); buzz();
+        ov.innerHTML = '<div class="rcard"><h3>נפסלתם!</h3><p>תפסתם: <b></b></p><p>המילה הנכונה הייתה:</p><div class="rright"><span dir="ltr"></span> = <span dir="rtl"></span></div><button class="btn" id="rgo" disabled></button></div>';
+        ov.querySelector('p b').textContent = s.o.en + ' = ' + hw(s.o); ov.querySelector('p b').dir = 'auto';
+        const sp = ov.querySelectorAll('.rright span'); sp[0].textContent = w.en; sp[1].textContent = hw(w);
+        ov.classList.add('on');
+        const go = $('#rgo'); (async () => { await playUrl(enUrl(w)); if (state === 'out' && ctl.alive()) playUrl(heUrl(w)); })();
+        for (let c = 3; c > 0; c--) { go.textContent = 'מנסים שוב (' + c + ')'; await sleep(TEST ? 80 : 1000); if (!ctl.alive()) return; }
+        go.textContent = 'מנסים שוב'; go.disabled = false;
+        go.onclick = () => { ov.classList.remove('on'); startRun(); };
       }
-    });
-    slots.forEach((s, j) => s.onclick = () => { if (locked || !fill[j]) return; fill[j] = null; render(); });
-    if (TEST) play.dataset.answer = letters.join('');
-    sayEn(w);
-  }));
+    }
+    function startRun() { getCtx(); q = shuffle(words); solved = 0; prog(0, ctl.total); lane = 1; car.style.left = '50%'; newWord(); }
+    function frame(now) {
+      if (!ctl.alive() || state === 'done') { document.removeEventListener('keydown', key); return; }
+      const dt = Math.min(50, now - (last || now)); last = now;
+      if (state === 'run') {
+        t += dt;
+        if (waveNo < 3 && t >= nextWave) { spawn(); nextWave += 2750; }
+        if (!muted && t >= nextSay && t < RACE_MS - 1200) { speak(); nextSay += 3300; }
+        for (const wave of waves) {
+          wave.p += dt / 3400; place(wave);
+          if (!wave.hit && wave.p >= 1) {
+            wave.hit = true; const s = wave.signs.find(x => x.lane === lane);
+            if (s) { caught(s); break; }
+          }
+        }
+        waves = waves.filter(wv => { if (wv.p < 1.25) return true; wv.signs.forEach(s => s.e.remove()); return false; });
+        if (state === 'run' && t >= RACE_MS) {      // עברו 10 שניות: מילה חדשה, וזו שפספסו תחזור בסוף
+          ctl.mistakes++; q.push(q.shift()); newWord();
+        }
+        bar.style.width = Math.max(0, 100 - t / RACE_MS * 100) + '%';
+      }
+      requestAnimationFrame(frame);
+    }
+    function key(e) { if (e.key === 'ArrowLeft') steer(lane - 1); if (e.key === 'ArrowRight') steer(lane + 1); }
+    document.addEventListener('keydown', key);
+    $('#rl').onpointerdown = () => steer(lane - 1); $('#rr').onpointerdown = () => steer(lane + 1);
+    rc.onpointerdown = (e) => { if (e.target.closest('button,.rover')) return; const r = rc.getBoundingClientRect(); steer(Math.floor((e.clientX - r.left) / r.width * 3)); };
+    $('#rsp').onclick = () => { if (state !== 'run') return; getCtx(); playUrl(toHe ? enUrl(w) : heUrl(w), true); };
+    preload(words);
+    ov.innerHTML = '<div class="rcard"><h3>מרוץ מילים</h3><ul><li>תשמעו מילה.</li><li>תתפסו עם המכונית את הפירוש שלה. לפעמים בעברית ולפעמים באנגלית.</li><li>יש 10 שניות, ואז באה מילה חדשה.</li><li>תפסתם מילה לא נכונה? נפסלתם!</li></ul><button class="btn" id="rgo">יוצאים לדרך</button></div>';
+    ov.classList.add('on');
+    $('#rgo').onclick = () => { ov.classList.remove('on'); startRun(); };
+    requestAnimationFrame(frame);
+  });
 }
 
 /* ---------- מתיחת קו ---------- */
@@ -696,7 +818,7 @@ async function gMemory(play, words, pool, ctl) {
   });
 }
 
-fetch('words.json').then(r => r.json()).then(d => { DATA = d; window.JET = { DATA, stagesOf }; home(); if (Q.get('allw')) { allWords(Q.get('allw')); } else if (Q.get('c')) { chapter(Q.get('c')); } });
+fetch('words.json').then(r => r.json()).then(d => { DATA = d; window.JET = { DATA, stagesOf }; home(); if (Q.get('allw')) { allWords(Q.get('allw')); } else if (Q.get('race')) { raceOnly(Q.get('race')); } else if (Q.get('c')) { chapter(Q.get('c')); } });
 document.addEventListener('contextmenu', e => e.preventDefault());
 </script>
 </body>
