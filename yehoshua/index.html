@@ -61,6 +61,9 @@ h1{font-size:26px;color:var(--deep);text-align:center;margin:10px 0 2px}
 .res{font-weight:700;font-size:18px;margin:12px 0 0;text-align:center}
 .res.good{color:var(--ok)}.res.bad{color:var(--bad)}
 .next{margin-top:12px;width:100%}
+.right{margin-top:14px;background:var(--mint);border:3px solid var(--ok);border-radius:20px;padding:16px 14px;text-align:center}
+.right span{display:block;font-size:15px;font-weight:700;color:var(--ok);margin-bottom:6px}
+.right b{display:block;font-size:27px;line-height:1.45;color:var(--ink)}
 .end{text-align:center}
 .score{font-size:64px;font-weight:700;color:var(--fux);margin:12px 0 0;line-height:1}
 .end h2{color:var(--deep);margin:4px 0 8px;font-size:22px}
@@ -749,6 +752,13 @@ function say(file, text, done) {
 }
 function bindMute() { const b = $('#mute'); if (!b) return; b.onclick = () => { muted = !muted; try { localStorage.setItem('josh.mute', muted ? '1' : '0'); } catch (e) {} b.classList.toggle('off', muted); if (muted) stopAudio(); }; }
 
+// אחרי טעות: הכפתור לשאלה הבאה נעול 3 שניות, כדי שהילד יקרא את התשובה הנכונה
+const rightBox = (t) => '<div class="right"><span>התשובה הנכונה</span><b>' + t + '</b></div>';
+function holdNext(b) {
+  const label = b.textContent; let n = 3; b.disabled = true; b.textContent = label + ' (' + n + ')';
+  const iv = setInterval(() => { if (--n > 0) { b.textContent = label + ' (' + n + ')'; return; } clearInterval(iv); b.disabled = false; b.textContent = label; }, 1000);
+}
+
 function home() {
   runId++; stopAudio(); const ov = document.querySelector('#intro'); if (ov) ov.remove(); const s = getS();
   app.innerHTML = '<div class="top"><span style="width:44px"></span><span class="title"></span>' + muteBtn() + '</div>' +
@@ -816,9 +826,10 @@ function run(name, list, saveKey, ch) {
       btns.forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('good'); }); if (!ok) b.classList.add('bad');
       if (ok) { if (!retry) right++; } else if (!retry) { missed.push(q); queue.push({ ...q, retry: true }); }
       $('#status').textContent = '';
-      $('#fb').innerHTML = '<div class="res ' + (ok ? 'good' : 'bad') + '">' + (ok ? 'נכון!' : 'לא בדיוק, התשובה הנכונה מסומנת בירוק') + '</div><div class="why"><span class="lbl">למדנו</span>' + q.w + '</div><button class="btn next" id="nx">' + (idx + 1 < queue.length ? 'המשך' : 'לסיום') + '</button>';
+      $('#fb').innerHTML = '<div class="res ' + (ok ? 'good' : 'bad') + '">' + (ok ? 'נכון!' : 'לא בדיוק, התשובה הנכונה מסומנת בירוק') + '</div>' + (ok ? '' : rightBox(q.o[0])) + '<div class="why"><span class="lbl">למדנו</span>' + q.w + '</div><button class="btn next" id="nx">' + (idx + 1 < queue.length ? 'המשך' : 'לסיום') + '</button>';
       $('#nx').onclick = () => { idx++; if (idx < queue.length) show(); else finish(); };
-      $('#nx').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (!ok) holdNext($('#nx'));
+      $(ok ? '#nx' : '.right').scrollIntoView({ block: ok ? 'nearest' : 'start', behavior: 'smooth' });
       say(q.key + 'w', q.w, null);
     }
   }
@@ -849,11 +860,16 @@ function quick(opt) {
     if (my !== runId) return; const q = list[idx]; $('#pb').style.width = Math.round(100 * idx / list.length) + '%';
     const order = shuffle([0, 1, 2]);
     $('#st').innerHTML = '<div class="meta"><span>שאלה ' + (idx + 1) + ' מתוך ' + list.length + '</span>' + (opt.key === 'final' ? '' : '<span class="tag">פרק ' + q.ch.letter + '׳</span>') + '</div>' +
-      '<div class="qline"><div class="q">' + q.q + '</div></div><div class="opts go" id="o"></div>';
+      '<div class="qline"><div class="q">' + q.q + '</div></div><div class="opts go" id="o"></div><div id="fb"></div>';
     let done = false;
     order.forEach((k, n) => { const b = el('<button class="opt"' + (k === 0 ? ' data-ok="1"' : '') + '><span class="no">' + (n + 1) + '</span><span>' + q.o[k] + '</span></button>'); $('#o').appendChild(b);
       b.onclick = () => { if (done) return; done = true; const ok = k === 0; document.querySelectorAll('#o .opt').forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('good'); }); if (!ok) b.classList.add('bad');
-        if (ok) right++; else missed.push(q); setTimeout(() => { idx++; if (idx < list.length) show(); else finish(); }, TEST ? 30 : 1100); }; });
+        const go = () => { idx++; if (idx < list.length) show(); else finish(); };
+        if (ok) { right++; setTimeout(go, TEST ? 30 : 1100); return; }
+        missed.push(q);
+        $('#fb').innerHTML = rightBox(q.o[0]) + '<button class="btn next" id="nx">' + (idx + 1 < list.length ? 'לשאלה הבאה' : 'לסיום') + '</button>';
+        $('#nx').onclick = go; holdNext($('#nx'));
+        $('#nx').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; });
     window.scrollTo(0, 0);
   }
   function finish() {
