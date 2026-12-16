@@ -678,7 +678,7 @@ async function gRace(play, words, pool, ctl) {
         go.onclick = () => { ov.classList.remove('on'); startRun(); };
       }
     }
-    function startRun() { getCtx(); q = shuffle(words); solved = 0; prog(0, ctl.total); lane = 1; car.style.left = '50%'; newWord(); }
+    function startRun() { getCtx(); q = shuffle(words); solved = 0; prog(0, ctl.total); lane = 1; car.style.left = '50%'; if (TEST) rc.dataset.lane = 1; newWord(); }
     function frame(now) {
       if (!ctl.alive() || state === 'done') { document.removeEventListener('keydown', key); return; }
       const dt = Math.min(50, now - (last || now)); last = now;
